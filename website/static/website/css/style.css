@@ -1,0 +1,524 @@
+:root {
+    --primary: #0d6efd;
+    --primary-dark: #0a58ca;
+    --navy: #0f172a;
+    --soft-blue: #eff6ff;
+    --soft-gray: #f8fafc;
+    --border: #e2e8f0;
+}
+
+body {
+    color: var(--navy);
+    background: #fff;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.navbar {
+    min-height: 76px;
+    padding: 12px 0;
+}
+
+.navbar-brand {
+    font-size: 1.55rem;
+}
+
+.brand-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    background: var(--soft-blue);
+    border-radius: 12px;
+}
+
+.nav-link {
+    margin: 0 6px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.nav-link:hover {
+    color: var(--primary);
+}
+
+.btn {
+    border-radius: 12px;
+    font-weight: 700;
+    padding: 0.72rem 1.25rem;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(15, 23, 42, .14);
+}
+
+.hero-section {
+    background:
+        radial-gradient(circle at 85% 15%, #dbeafe 0, transparent 34%),
+        linear-gradient(135deg, #fff, #f0f7ff);
+    overflow: hidden;
+}
+
+.availability-badge,
+.section-label {
+    display: inline-block;
+    background: var(--soft-blue);
+    color: var(--primary);
+    border-radius: 999px;
+    padding: .55rem .9rem;
+    font-size: .82rem;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.hero-points strong,
+.hero-points span {
+    display: block;
+}
+
+.hero-points strong {
+    font-size: 1rem;
+}
+
+.hero-points span {
+    color: #64748b;
+    font-size: .82rem;
+    margin-top: .2rem;
+}
+
+.doctor-hero-card {
+    position: relative;
+    max-width: 470px;
+    margin: auto;
+}
+
+.hero-img {
+    width: 100%;
+    max-height: 540px;
+    object-fit: cover;
+    border-radius: 30px;
+    box-shadow: 0 28px 70px rgba(15, 23, 42, .18);
+}
+
+.doctor-caption {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: 24px;
+    background: rgba(255, 255, 255, .94);
+    backdrop-filter: blur(8px);
+    border-radius: 18px;
+    padding: 18px 22px;
+    text-align: left;
+    box-shadow: 0 15px 35px rgba(15, 23, 42, .12);
+}
+
+.feature-strip {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+}
+
+.feature-item {
+    padding: 1rem;
+}
+
+.feature-item span,
+.feature-item strong,
+.feature-item small {
+    display: block;
+}
+
+.feature-item span {
+    font-size: 1.8rem;
+    margin-bottom: .45rem;
+}
+
+.feature-item small {
+    color: #64748b;
+}
+
+.section-space {
+    padding: 88px 0;
+}
+
+.service-card,
+.step-card,
+.content-card,
+.reservation-card,
+.success-card,
+.doctor-profile-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    box-shadow: 0 16px 45px rgba(15, 23, 42, .07);
+}
+
+.service-card {
+    padding: 1.65rem;
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.service-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 24px 55px rgba(15, 23, 42, .13);
+}
+
+.service-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    background: var(--soft-blue);
+    border-radius: 15px;
+    font-size: 1.5rem;
+    margin-bottom: 1.2rem;
+}
+
+.service-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+    margin-top: 1.2rem;
+    font-size: .9rem;
+}
+
+.step-card {
+    height: 100%;
+    padding: 2rem;
+}
+
+.step-card > span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 800;
+    margin-bottom: 1rem;
+}
+
+.step-card p {
+    color: #64748b;
+    margin-bottom: 0;
+}
+
+.cta-section,
+.site-footer {
+    background: linear-gradient(135deg, #0d6efd, #1e40af);
+}
+
+.footer-bottom {
+    background: rgba(0, 0, 0, .16);
+}
+
+.page-header {
+    background: linear-gradient(180deg, var(--soft-blue), #fff);
+}
+
+.doctor-profile-card {
+    max-width: 980px;
+    padding: 2rem;
+}
+
+.doctor-profile-img {
+    width: 100%;
+    max-width: 360px;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 24px;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, .14);
+}
+
+.profile-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.profile-facts div {
+    background: var(--soft-gray);
+    border-radius: 14px;
+    padding: 1rem;
+}
+
+.profile-facts small,
+.profile-facts strong {
+    display: block;
+}
+
+.profile-facts small {
+    color: #64748b;
+    margin-bottom: .25rem;
+}
+
+.schedule-card {
+    max-width: 980px;
+    padding: 1.5rem;
+}
+
+.reservation-section {
+    background: var(--soft-gray);
+}
+
+.reservation-card {
+    padding: 2.5rem;
+}
+
+.doctor-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    background: var(--soft-blue);
+    border: 1px solid #bfdbfe;
+    border-radius: 18px;
+    padding: 1.25rem;
+}
+
+.doctor-info small,
+.doctor-info strong {
+    display: block;
+}
+
+.form-section-title {
+    margin-bottom: 1.4rem;
+}
+
+.form-control,
+.form-select {
+    min-height: 50px;
+    border-radius: 12px;
+    border: 1px solid #cbd5e1;
+    padding: .75rem .9rem;
+}
+
+textarea.form-control {
+    min-height: 110px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 .22rem rgba(13, 110, 253, .12);
+}
+
+.success-card {
+    max-width: 720px;
+    padding: 3rem;
+}
+
+.success-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+}
+
+.reservation-summary {
+    background: var(--soft-gray);
+    border-radius: 18px;
+    padding: 1.25rem;
+}
+
+.reservation-summary div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .65rem 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.reservation-summary div:last-child {
+    border-bottom: 0;
+}
+
+.reservation-summary span {
+    color: #64748b;
+}
+
+@media (max-width: 767px) {
+    .section-space {
+        padding: 64px 0;
+    }
+
+    .reservation-card,
+    .success-card,
+    .doctor-profile-card {
+        padding: 1.4rem;
+    }
+
+    .doctor-info {
+        display: block;
+    }
+
+    .profile-facts {
+        grid-template-columns: 1fr;
+    }
+
+    .reservation-summary div {
+        display: block;
+    }
+
+    .reservation-summary strong {
+        display: block;
+        margin-top: .2rem;
+    }
+}
+
+/* Form reservasi dan pelacakan status */
+.reservation-form-section {
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: #fbfdff;
+}
+
+.form-section-heading {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    margin-bottom: 1.35rem;
+}
+
+.form-section-heading > span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--soft-blue);
+    color: var(--primary);
+    font-weight: 800;
+}
+
+.form-section-heading h4,
+.form-section-heading p {
+    margin: 0;
+}
+
+.form-section-heading p {
+    margin-top: .2rem;
+    color: #64748b;
+}
+
+.consent-box {
+    padding: 1rem 1rem 1rem 2.75rem;
+    border: 1px solid #bfdbfe;
+    border-radius: 16px;
+    background: #eff6ff;
+}
+
+.tracking-code-box {
+    padding: 1.35rem;
+    border: 2px dashed #60a5fa;
+    border-radius: 18px;
+    background: #eff6ff;
+}
+
+.tracking-code-box small,
+.tracking-code-box strong,
+.tracking-code-box span {
+    display: block;
+}
+
+.tracking-code-box strong {
+    margin: .2rem 0;
+    color: #1d4ed8;
+    font-size: 2rem;
+    letter-spacing: .08em;
+}
+
+.status-check-section {
+    min-height: 72vh;
+    background:
+        radial-gradient(circle at top right, rgba(59,130,246,.12), transparent 35%),
+        #f8fafc;
+}
+
+.status-search-card,
+.status-result-card,
+.status-placeholder-card {
+    padding: 2rem;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 18px 45px rgba(15,23,42,.07);
+}
+
+.status-placeholder-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 420px;
+}
+
+.status-placeholder-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 86px;
+    height: 86px;
+    margin-bottom: 1.25rem;
+    border-radius: 24px;
+    background: var(--soft-blue);
+    font-size: 2.4rem;
+}
+
+.status-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.status-detail-grid > div {
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: #f8fafc;
+}
+
+.status-detail-grid small,
+.status-detail-grid strong {
+    display: block;
+}
+
+.status-detail-grid small {
+    margin-bottom: .25rem;
+    color: #64748b;
+}
+
+.status-guide {
+    padding: 1rem 1.15rem;
+    border-left: 4px solid var(--primary);
+    border-radius: 0 14px 14px 0;
+    background: #eff6ff;
+    color: #334155;
+}
+
+@media (max-width: 767px) {
+    .reservation-form-section,
+    .status-search-card,
+    .status-result-card,
+    .status-placeholder-card {
+        padding: 1.25rem;
+    }
+
+    .status-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tracking-code-box strong {
+        font-size: 1.55rem;
+    }
+}

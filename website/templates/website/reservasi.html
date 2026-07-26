@@ -1,0 +1,141 @@
+{% extends "website/base.html" %}
+
+{% block title %}Form Pasien | Smile Care{% endblock %}
+
+{% block content %}
+<section class="reservation-section py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-xl-9">
+                <div class="reservation-card">
+                    <div class="text-center mb-5">
+                        <span class="section-label">Form Pasien</span>
+                        <h2 class="fw-bold text-primary mt-2">Reservasi Smile Care</h2>
+                        <p class="text-secondary mb-0">
+                            Isi identitas, pilih dokter, layanan, dan waktu kunjungan. Setelah dikirim, simpan kode reservasi untuk memeriksa keputusan administrator.
+                        </p>
+                    </div>
+
+                    <div class="doctor-info mb-4">
+                        <div>
+                            <small>Dokter tersedia</small>
+                            {% if jumlah_dokter == 1 and dokter %}
+                                <h5 class="mb-1">{{ dokter.nama_dokter }}</h5>
+                                <span>{{ dokter.spesialisasi }}</span>
+                            {% else %}
+                                <h5 class="mb-1">{{ jumlah_dokter }} dokter aktif</h5>
+                                <span>Pilih dokter pada formulir reservasi.</span>
+                            {% endif %}
+                        </div>
+                        <div class="text-md-end">
+                            <small>Jam praktik klinik</small>
+                            <strong>12.00–21.00 WIB</strong>
+                        </div>
+                    </div>
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                        {% endif %}
+
+                        <div class="reservation-form-section">
+                            <div class="form-section-heading">
+                                <span>01</span>
+                                <div>
+                                    <h4>Data Pasien</h4>
+                                    <p>Masukkan identitas sesuai data pasien yang datang.</p>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Nama lengkap</label>
+                                {{ form.nama }}
+                                {% for error in form.nama.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Tanggal lahir</label>
+                                    {{ form.tanggal_lahir }}
+                                    {% for error in form.tanggal_lahir.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Jenis kelamin</label>
+                                    {{ form.jenis_kelamin }}
+                                    {% for error in form.jenis_kelamin.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Nomor HP/WhatsApp</label>
+                                    {{ form.no_hp }}
+                                    <div class="form-text">Nomor ini dipakai untuk mencocokkan status reservasi.</div>
+                                    {% for error in form.no_hp.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Alamat lengkap</label>
+                                    {{ form.alamat }}
+                                    {% for error in form.alamat.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="reservation-form-section mt-4">
+                            <div class="form-section-heading">
+                                <span>02</span>
+                                <div>
+                                    <h4>Data Reservasi</h4>
+                                    <p>Tentukan dokter, layanan, serta waktu yang diinginkan.</p>
+                                </div>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Dokter</label>
+                                    {{ form.dokter }}
+                                    {% for error in form.dokter.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Layanan</label>
+                                    {{ form.layanan }}
+                                    {% for error in form.layanan.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Tanggal reservasi</label>
+                                    {{ form.tanggal }}
+                                    {% for error in form.tanggal.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Jam reservasi</label>
+                                    {{ form.jam }}
+                                    <div class="form-text">Pilih pukul 12.00 sampai sebelum 21.00 WIB.</div>
+                                    {% for error in form.jam.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold">Keluhan</label>
+                                    {{ form.keluhan }}
+                                    {% for error in form.keluhan.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-check consent-box my-4">
+                            <input class="form-check-input" type="checkbox" required id="setuju">
+                            <label class="form-check-label" for="setuju">
+                                Saya memastikan data yang diisi sudah benar dan bersedia dihubungi Smile Care terkait reservasi.
+                            </label>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">🦷 Kirim Reservasi</button>
+                        </div>
+                        <p class="text-center text-secondary small mt-3 mb-0">
+                            Sudah pernah reservasi? <a href="{% url 'cek_status_reservasi' %}">Cek status reservasi</a>.
+                        </p>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

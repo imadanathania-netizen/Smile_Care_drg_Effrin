@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}
+Hapus Jadwal Dokter
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="card shadow">
+
+        <div class="card-header bg-danger text-white">
+
+            <h4 class="mb-0">
+                Konfirmasi Hapus
+            </h4>
+
+        </div>
+
+        <div class="card-body">
+
+            <p>
+
+                Apakah Anda yakin ingin menghapus jadwal dokter berikut?
+
+            </p>
+
+            <table class="table table-bordered">
+
+                <tr>
+                    <th width="200">
+                        Dokter
+                    </th>
+                    <td>
+                        {{ jadwal.dokter.user.nama_lengkap }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>
+                        Spesialisasi
+                    </th>
+                    <td>
+                        {{ jadwal.dokter.spesialisasi }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>
+                        Tanggal
+                    </th>
+                    <td>
+                        {{ jadwal.tanggal }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>
+                        Jam
+                    </th>
+                    <td>
+                        {{ jadwal.jam_mulai }}
+                        -
+                        {{ jadwal.jam_selesai }}
+                    </td>
+                </tr>
+
+            </table>
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                <button
+                    type="submit"
+                    class="btn btn-danger"
+                >
+                    Ya, Hapus
+                </button>
+
+                <a
+                    href="{% url 'administrator:schedule_list' %}"
+                    class="btn btn-secondary"
+                >
+                    Batal
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

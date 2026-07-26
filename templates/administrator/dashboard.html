@@ -1,0 +1,385 @@
+{% extends "base.html" %}
+
+{% block title %}
+Dashboard Administrator | Smile Care
+{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-section">
+
+    <div class="container">
+
+        <div class="dashboard-heading d-flex justify-content-between align-items-center mb-4">
+
+            <div>
+
+                <span class="section-label">
+                    Administrator
+                </span>
+
+                <h1 class="fw-bold mt-2">
+                    Selamat datang,
+                    {{ user.nama_lengkap }}
+                </h1>
+
+                <p class="text-secondary">
+                    Kelola pengguna, dokter, layanan,
+                    jadwal praktik, dan reservasi Smile Care.
+                </p>
+
+            </div>
+
+            <div class="d-flex gap-2">
+
+                <a
+                    href="{% url 'administrator:doctor_list' %}"
+                    class="btn btn-primary"
+                >
+                    Kelola Dokter
+                </a>
+
+                <a
+                    href="{% url 'admin:index' %}"
+                    class="btn btn-dark"
+                >
+                    Admin Django
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- Statistik -->
+
+        <div class="row g-4 mb-5">
+
+            <div class="col-md-3">
+
+                <div class="card shadow-sm text-center">
+
+                    <div class="card-body">
+
+                        <h6 class="text-muted">
+                            Total Pasien
+                        </h6>
+
+                        <h2>
+                            {{ jumlah_pasien }}
+                        </h2>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-3">
+
+                <div class="card shadow-sm text-center">
+
+                    <div class="card-body">
+
+                        <h6 class="text-muted">
+                            Dokter Aktif
+                        </h6>
+
+                        <h2>
+                            {{ jumlah_dokter }}
+                        </h2>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-3">
+
+                <div class="card shadow-sm text-center">
+
+                    <div class="card-body">
+
+                        <h6 class="text-muted">
+                            Layanan
+                        </h6>
+
+                        <h2>
+                            {{ jumlah_layanan }}
+                        </h2>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-3">
+
+                <div class="card shadow-sm text-center">
+
+                    <div class="card-body">
+
+                        <h6 class="text-muted">
+                            Reservasi
+                        </h6>
+
+                        <h2>
+                            {{ jumlah_reservasi }}
+                        </h2>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Menu -->
+
+        <div class="row g-4 mb-5">
+
+            <div class="col-md-3">
+
+                <div class="card shadow-sm h-100">
+
+                    <div class="card-body text-center">
+
+                        <h5>
+                            👨‍⚕️ Data Dokter
+                        </h5>
+
+                        <p class="text-muted">
+                            Kelola data dokter klinik.
+                        </p>
+
+                        <a
+                            href="{% url 'administrator:doctor_list' %}"
+                            class="btn btn-primary"
+                        >
+                            Kelola Dokter
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-3">
+
+                <div class="card shadow-sm h-100">
+
+                    <div class="card-body text-center">
+
+                        <h5>
+                            🦷 Layanan
+                        </h5>
+
+                        <p class="text-muted">
+                            Kelola layanan klinik.
+                        </p>
+
+                        <a
+                            href="{% url 'administrator:service_list' %}"
+                            class="btn btn-success"
+                        >
+                            Kelola Layanan
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-3">
+
+                <div class="card shadow-sm h-100">
+
+                    <div class="card-body text-center">
+
+                        <h5>
+                            📅 Jadwal Dokter
+                        </h5>
+
+                        <p class="text-muted">
+                            Kelola jadwal praktik dokter.
+                        </p>
+
+                        <a
+                            href="{% url 'administrator:schedule_list' %}"
+                            class="btn btn-warning"
+                        >
+                            Kelola Jadwal
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-3">
+
+                <div class="card shadow-sm h-100">
+
+                    <div class="card-body text-center">
+
+                        <h5>
+                            📋 Reservasi
+                        </h5>
+
+                        <p class="text-muted">
+                            Kelola reservasi pasien.
+                        </p>
+
+                        <a
+                            href="{% url 'administrator:reservation_list' %}"
+                            class="btn btn-info"
+                        >
+                            Lihat Reservasi
+                        </a>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Aktivasi Pasien -->
+
+        <div class="card shadow">
+
+            <div class="card-header">
+
+                <h4 class="mb-0">
+                    Aktivasi Akun Pasien
+                </h4>
+
+            </div>
+
+            <div class="card-body">
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered align-middle">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Nama</th>
+
+                                <th>Email</th>
+
+                                <th>WhatsApp</th>
+
+                                <th>Tanggal Daftar</th>
+
+                                <th>Aksi</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for pasien in pasien_menunggu %}
+
+                            <tr>
+
+                                <td>
+
+                                    <strong>
+
+                                        {{ pasien.nama_lengkap }}
+
+                                    </strong>
+
+                                    <br>
+
+                                    <small class="text-muted">
+
+                                        {{ pasien.username }}
+
+                                    </small>
+
+                                </td>
+
+                                <td>
+
+                                    {{ pasien.email|default:"-" }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ pasien.nomor_whatsapp }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ pasien.date_joined|date:"d M Y H:i" }}
+
+                                </td>
+
+                                <td>
+
+                                    <form
+                                        method="post"
+                                        action="{% url 'administrator:aktifkan_pasien' pasien.id %}"
+                                    >
+
+                                        {% csrf_token %}
+
+                                        <button
+                                            type="submit"
+                                            class="btn btn-success btn-sm"
+                                        >
+
+                                            Aktifkan
+
+                                        </button>
+
+                                    </form>
+
+                                </td>
+
+                            </tr>
+
+                            {% empty %}
+
+                            <tr>
+
+                                <td
+                                    colspan="5"
+                                    class="text-center"
+                                >
+
+                                    Tidak ada pasien yang menunggu aktivasi.
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Registrasi Pasien | Smile Care{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/registrasi-pasien.css' %}?v=20260726-merge3">
+{% endblock %}
+
+{% block content %}
+<section class="sc-register-page">
+    <div class="container sc-register-container">
+        <div class="sc-register-shell">
+            <aside class="sc-register-aside">
+                <div>
+                    <span class="sc-register-badge">Smile Care</span>
+                    <h1>Buat Akun Pasien</h1>
+                    <p class="sc-register-lead">
+                        Daftarkan akun untuk membuat reservasi, memantau status kunjungan,
+                        dan melihat riwayat pelayanan klinik.
+                    </p>
+                </div>
+
+                <div class="sc-register-benefits">
+                    <article>
+                        <span class="sc-benefit-number">01</span>
+                        <div>
+                            <strong>Data lebih aman</strong>
+                            <p>Informasi pasien hanya dapat diakses sesuai hak akses pengguna.</p>
+                        </div>
+                    </article>
+                    <article>
+                        <span class="sc-benefit-number">02</span>
+                        <div>
+                            <strong>Status terpantau</strong>
+                            <p>Reservasi yang diterima atau ditolak dapat dilihat dari dashboard pasien.</p>
+                        </div>
+                    </article>
+                    <article>
+                        <span class="sc-benefit-number">03</span>
+                        <div>
+                            <strong>Diverifikasi admin</strong>
+                            <p>Akun diaktifkan setelah administrator memeriksa data pendaftaran.</p>
+                        </div>
+                    </article>
+                </div>
+
+                <div class="sc-register-login-link">
+                    <span>Sudah memiliki akun?</span>
+                    <a href="{% url 'login' %}">Masuk ke Smile Care</a>
+                </div>
+            </aside>
+
+            <div class="sc-register-form-panel">
+                <header class="sc-register-heading">
+                    <span class="section-label">Registrasi Pasien</span>
+                    <h2>Lengkapi Data Diri</h2>
+                    <p>Isi data dengan benar. Kolom bertanda <span class="text-danger">*</span> wajib diisi.</p>
+                </header>
+
+                {% if form.errors %}
+                    <div class="alert alert-danger sc-error-summary" role="alert">
+                        <strong>Registrasi belum berhasil.</strong>
+                        <span>Periksa kembali kolom yang berwarna merah. Untuk keamanan, kedua kolom sandi perlu diketik ulang.</span>
+                    </div>
+                {% endif %}
+
+                <form method="post" id="registrasiPasienForm" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <section class="sc-form-section">
+                        <div class="sc-section-heading">
+                            <span class="sc-section-icon" aria-hidden="true">👤</span>
+                            <div>
+                                <h3>Identitas Pasien</h3>
+                                <p>Data dasar yang digunakan dalam pelayanan klinik.</p>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            {% for field in form %}
+                                {% if field.name == 'first_name' or field.name == 'last_name' or field.name == 'tanggal_lahir' or field.name == 'jenis_kelamin' or field.name == 'nomor_whatsapp' or field.name == 'alamat' %}
+                                    <div class="{% if field.name == 'alamat' %}col-12{% else %}col-md-6{% endif %}">
+                                        <label for="{{ field.id_for_label }}" class="form-label">
+                                            {{ field.label }}{% if field.field.required %}<span class="text-danger"> *</span>{% endif %}
+                                        </label>
+                                        {{ field }}
+                                        {% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
+                                        {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </section>
+
+                    <section class="sc-form-section">
+                        <div class="sc-section-heading">
+                            <span class="sc-section-icon" aria-hidden="true">🔐</span>
+                            <div>
+                                <h3>Informasi Akun</h3>
+                                <p>Gunakan nama pengguna dan sandi yang mudah diingat tetapi tetap aman.</p>
+                            </div>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.email.id_for_label }}" class="form-label">
+                                    {{ form.email.label }}<span class="text-danger"> *</span>
+                                </label>
+                                {{ form.email }}
+                                {% for error in form.email.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="{{ form.username.id_for_label }}" class="form-label">
+                                    {{ form.username.label }}<span class="text-danger"> *</span>
+                                </label>
+                                {{ form.username }}
+                                <div class="form-text">Gunakan huruf, angka, atau karakter @ . + - _ tanpa spasi.</div>
+                                {% for error in form.username.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="{{ form.password1.id_for_label }}" class="form-label">
+                                    {{ form.password1.label }}<span class="text-danger"> *</span>
+                                </label>
+                                <div class="sc-password-wrap">
+                                    {{ form.password1 }}
+                                    <button type="button" class="sc-password-toggle" data-target="{{ form.password1.id_for_label }}" aria-label="Tampilkan sandi">Lihat</button>
+                                </div>
+                                {% for error in form.password1.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="{{ form.password2.id_for_label }}" class="form-label">
+                                    {{ form.password2.label }}<span class="text-danger"> *</span>
+                                </label>
+                                <div class="sc-password-wrap">
+                                    {{ form.password2 }}
+                                    <button type="button" class="sc-password-toggle" data-target="{{ form.password2.id_for_label }}" aria-label="Tampilkan konfirmasi sandi">Lihat</button>
+                                </div>
+                                <div id="passwordMatchMessage" class="form-text" aria-live="polite">Ketik ulang sandi yang sama.</div>
+                                {% for error in form.password2.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="sc-password-rules">
+                            <strong>Syarat sandi:</strong>
+                            <ul>
+                                <li>Minimal 8 karakter.</li>
+                                <li>Tidak terlalu mirip dengan nama atau data pribadi.</li>
+                                <li>Tidak berupa sandi umum dan tidak seluruhnya angka.</li>
+                                <li>Sandi dan konfirmasi sandi harus sama.</li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <div class="sc-verification-note">
+                        <span aria-hidden="true">ℹ️</span>
+                        <p>
+                            Setelah dikirim, akun berstatus <strong>menunggu verifikasi</strong>.
+                            Administrator akan mengaktifkan akun setelah data diperiksa.
+                        </p>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100 sc-submit-button">
+                        Daftar sebagai Pasien
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/registrasi-pasien.js' %}?v=20260726-merge3"></script>
+{% endblock %}

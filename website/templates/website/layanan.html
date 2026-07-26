@@ -1,0 +1,33 @@
+{% extends "website/base.html" %}
+
+{% block title %}Layanan | Smile Care{% endblock %}
+
+{% block content %}
+<section class="page-header py-5">
+    <div class="container text-center">
+        <span class="section-label">Layanan</span>
+        <h1 class="fw-bold mt-2">Pilihan Perawatan Gigi</h1>
+        <p class="text-secondary">Daftar ini dikelola dari dashboard administrator Smile Care.</p>
+    </div>
+</section>
+
+<section class="pb-5">
+    <div class="container">
+        <div class="row g-4">
+            {% for layanan in layanan_list %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="service-card h-100">
+                        <div class="service-icon">🦷</div>
+                        <h4 class="fw-bold">{{ layanan.nama }}</h4>
+                        <p class="text-secondary">{{ layanan.deskripsi|default:"Perawatan gigi profesional di Smile Care." }}</p>
+                        <div class="service-meta"><span>{{ layanan.durasi_format }}</span><strong class="text-primary">{{ layanan.harga_format }}</strong></div>
+                        <a href="{% url 'reservasi' %}" class="btn btn-outline-primary w-100 mt-3">Pilih Layanan</a>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12"><div class="alert alert-info">Belum ada layanan aktif.</div></div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Dashboard Dokter | Smile Care
+{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container">
+        <span class="section-label">
+            Dokter
+        </span>
+
+        <h1 class="fw-bold mt-2">
+            Selamat datang, {{ user.nama_lengkap }}
+        </h1>
+
+        {% if profil_dokter %}
+            <p class="text-secondary">
+                {{ profil_dokter.spesialisasi }}
+            </p>
+            <a
+               href="{% url 'dokter:edit_profil' %}"
+               class="btn btn-outline-primary mb-4"
+>
+               Edit Profil
+            </a>
+        {% else %}
+            <div class="alert alert-warning">
+                Profil dokter belum dibuat oleh administrator.
+            </div>
+        {% endif %}
+
+        <div class="row g-4 mt-2 mb-5">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <span>Total reservasi</span>
+                    <strong>{{ jumlah_reservasi }}</strong>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <span>Pasien hari ini</span>
+                    <strong>{{ pasien_hari_ini }}</strong>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <span>Menunggu pemeriksaan</span>
+                    <strong>{{ menunggu_pemeriksaan }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-card">
+            <h3>Daftar Pasien</h3>
+
+            <div class="table-responsive mt-4">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Pasien</th>
+                            <th>Layanan</th>
+                            <th>Jadwal</th>
+                            <th>Keluhan</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in reservasi %}
+                            <tr>
+                                <td>{{ item.pasien.nama_lengkap }}</td>
+                                <td>{{ item.layanan }}</td>
+
+                                <td>
+                                    {{ item.jadwal.tanggal|date:"d M Y" }}
+                                    {{ item.jam_kunjungan_format }}
+                                </td>
+
+                                <td>
+                                    {{ item.keluhan|truncatechars:50 }}
+                                </td>
+
+                                <td>
+                                    {{ item.get_status_display }}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td
+                                    colspan="5"
+                                    class="text-center py-4 text-secondary"
+                                >
+                                    Belum ada reservasi pasien.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

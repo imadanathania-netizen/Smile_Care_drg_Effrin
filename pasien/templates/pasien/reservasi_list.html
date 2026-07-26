@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Reservasi Saya | Smile Care{% endblock %}
+{% block content %}
+<section class="portal-section"><div class="container">
+    <div class="portal-heading"><div><span class="portal-kicker">Riwayat Kunjungan</span><h1 class="h2 fw-bold mt-3 mb-1">Reservasi Saya</h1><p class="text-secondary mb-0">Pantau keputusan administrator dan proses pelayanan dokter.</p></div><a href="{% url 'pasien:dokter_list' %}" class="btn btn-primary">+ Reservasi Baru</a></div>
+    <div class="portal-card mb-4"><form method="get" class="row g-2 align-items-end"><div class="col-md-9"><label class="form-label fw-semibold">Filter status</label><select name="status" class="form-select"><option value="">Semua status</option>{% for value,label in status_list %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div><div class="col-md-3 d-grid"><button class="btn btn-primary">Terapkan</button></div></form></div>
+    <div class="portal-card p-0 overflow-hidden"><div class="table-responsive"><table class="table sc-table align-middle mb-0"><thead><tr><th>Kode</th><th>Dokter & Layanan</th><th>Jadwal</th><th>Antrean</th><th>Status</th><th></th></tr></thead><tbody>
+    {% for item in reservasi %}<tr><td><strong>{{ item.kode_reservasi }}</strong></td><td><strong>{{ item.dokter.nama_dokter }}</strong><div class="small text-secondary">{{ item.layanan.nama }}</div></td><td>{{ item.jadwal.tanggal|date:"d M Y" }}<div class="small text-secondary">{{ item.jam_kunjungan_format }} WIB</div></td><td>{% if item.nomor_antrean %}<span class="badge text-bg-primary">No. {{ item.nomor_antrean }}</span>{% else %}-{% endif %}</td><td><span class="status-badge status-{{ item.status }}">{{ item.status_label }}</span></td><td class="text-end"><a href="{% url 'pasien:reservasi_detail' item.id %}" class="btn btn-outline-primary btn-sm">Detail</a></td></tr>
+    {% empty %}<tr><td colspan="6"><div class="empty-state"><i class="bi bi-calendar2-x"></i>Tidak ada reservasi yang sesuai.</div></td></tr>{% endfor %}
+    </tbody></table></div></div>
+</div></section>
+{% endblock %}

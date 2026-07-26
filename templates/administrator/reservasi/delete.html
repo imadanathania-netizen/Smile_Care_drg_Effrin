@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}
+Hapus Reservasi
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-md-6">
+
+            <div class="card shadow">
+
+                <div class="card-header bg-danger text-white">
+
+                    <h4 class="mb-0">
+                        Hapus Reservasi
+                    </h4>
+
+                </div>
+
+                <div class="card-body">
+
+                    <p>
+
+                        Apakah Anda yakin ingin menghapus
+                        reservasi berikut?
+
+                    </p>
+
+                    <table class="table">
+
+                        <tr>
+                            <th>Pasien</th>
+                            <td>
+                                {{ reservasi.pasien.nama_lengkap }}
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th>Dokter</th>
+                            <td>
+                                {{ reservasi.jadwal.dokter.user.nama_lengkap }}
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th>Layanan</th>
+                            <td>
+                                {{ reservasi.layanan.nama }}
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <th>Status</th>
+                            <td>
+                                {{ reservasi.get_status_display }}
+                            </td>
+                        </tr>
+
+                    </table>
+
+                    <form method="post">
+
+                        {% csrf_token %}
+
+                        <button
+                            type="submit"
+                            class="btn btn-danger"
+                        >
+                            Ya, Hapus
+                        </button>
+
+                        <a
+                            href="{% url 'administrator:reservation_list' %}"
+                            class="btn btn-secondary"
+                        >
+                            Batal
+                        </a>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

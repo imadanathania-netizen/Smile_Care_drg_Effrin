@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Data Reservasi | Smile Care{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container">
+        <div class="dashboard-heading">
+            <div>
+                <span class="section-label">Proses Utama</span>
+                <h2 class="fw-bold mt-2 mb-1">Data Reservasi</h2>
+                <p class="text-secondary mb-0">Daftar seluruh reservasi yang masuk dari pasien.</p>
+            </div>
+            <a href="{% url 'home' %}" class="btn btn-outline-primary">Lihat Halaman Publik</a>
+        </div>
+
+        <div class="content-card mb-4">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-7">
+                    <label class="form-label fw-semibold">Cari reservasi</label>
+                    <input
+                        type="text"
+                        name="keyword"
+                        class="form-control"
+                        placeholder="Nama pasien, username, layanan, atau dokter"
+                        value="{{ keyword }}"
+                    >
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Status</label>
+                    <select name="status" class="form-select">
+                        <option value="">Semua status</option>
+                        {% for nilai, label in status_list %}
+                            <option value="{{ nilai }}" {% if status == nilai %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button class="btn btn-primary">Terapkan</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="content-card p-0 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Kode</th>
+                            <th>Pasien</th>
+                            <th>Dokter</th>
+                            <th>Layanan</th>
+                            <th>Jadwal</th>
+                            <th>Status</th>
+                            <th class="text-end">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in page_obj %}
+                            <tr>
+                                <td>{{ page_obj.start_index|add:forloop.counter0 }}</td>
+                                <td><strong>{{ item.kode_reservasi }}</strong></td>
+                                <td>
+                                    <strong>{{ item.pasien.nama_lengkap }}</strong>
+                                    <div class="small text-secondary">{{ item.nomor_whatsapp }}</div>
+                                </td>
+                                <td>{{ item.dokter.nama_dokter }}</td>
+                                <td>{{ item.layanan.nama }}</td>
+                                <td>
+                                    {{ item.jadwal.tanggal|date:"d M Y" }}
+                                    <div class="small text-secondary">{{ item.jam_kunjungan_format }} WIB</div>
+                                </td>
+                                <td>
+                                    {% if item.status == "MENUNGGU" %}
+                                        <span class="badge text-bg-warning">Menunggu</span>
+                                    {% elif item.status == "DITERIMA" %}
+                                        <span class="badge text-bg-success">Diterima</span>
+                                    {% elif item.status == "DITOLAK" %}
+                                        <span class="badge text-bg-danger">Ditolak</span>
+                                    {% elif item.status == "DIJADWALKAN_ULANG" %}
+                                        <span class="badge text-bg-info">Dijadwalkan Ulang</span>
+                                    {% elif item.status == "SELESAI" %}
+                                        <span class="badge text-bg-primary">Selesai</span>
+                                    {% else %}
+                                        <span class="badge text-bg-secondary">{{ item.status_label }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <a href="{% url 'administrator:reservation_detail' item.id %}" class="btn btn-outline-primary btn-sm">Detail</a>
+                                    <a href="{% url 'administrator:reservation_delete' item.id %}" class="btn btn-outline-danger btn-sm">Hapus</a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="8" class="text-center py-5">
+                                    <strong>Belum ada reservasi yang sesuai.</strong>
+                                    <div class="text-secondary mt-1">Reservasi dari halaman pasien akan muncul di sini.</div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% if page_obj.has_other_pages %}
+            <nav class="mt-4" aria-label="Navigasi data reservasi">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}&keyword={{ keyword }}&status={{ status }}">Sebelumnya</a>
+                        </li>
+                    {% endif %}
+                    <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}&keyword={{ keyword }}&status={{ status }}">Berikutnya</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

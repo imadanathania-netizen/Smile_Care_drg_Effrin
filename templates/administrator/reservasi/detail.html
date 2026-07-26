@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Detail Reservasi | Smile Care{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container">
+        <div class="dashboard-heading">
+            <div>
+                <span class="section-label">{{ reservasi.kode_reservasi }}</span>
+                <h2 class="fw-bold mt-2 mb-1">Detail Reservasi</h2>
+                <p class="text-secondary mb-0">Periksa data pasien sebelum mengubah status reservasi.</p>
+            </div>
+            <a href="{% url 'administrator:reservation_list' %}" class="btn btn-outline-secondary">Kembali</a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="content-card h-100">
+                    <h5 class="fw-bold mb-3">Data Pasien dan Kunjungan</h5>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <tr><th width="210">Kode reservasi</th><td><strong>{{ reservasi.kode_reservasi }}</strong></td></tr>
+                            <tr><th>Pasien</th><td>{{ reservasi.pasien.nama_lengkap }}</td></tr>
+                            <tr><th>Tanggal lahir</th><td>{{ reservasi.pasien.tanggal_lahir|date:"d F Y"|default:"-" }}</td></tr>
+                            <tr><th>Jenis kelamin</th><td>{{ reservasi.pasien.get_jenis_kelamin_display|default:"-" }}</td></tr>
+                            <tr><th>Nomor WhatsApp</th><td>{{ reservasi.nomor_whatsapp }}</td></tr>
+                            <tr><th>Alamat</th><td>{{ reservasi.pasien.alamat|default:"-" }}</td></tr>
+                            <tr><th>Dokter</th><td>{{ reservasi.dokter.nama_dokter }}</td></tr>
+                            <tr><th>Layanan</th><td>{{ reservasi.layanan.nama }}</td></tr>
+                            <tr><th>Jadwal</th><td>{{ reservasi.jadwal.tanggal|date:"d F Y" }}, {{ reservasi.jam_reservasi }} WIB</td></tr>
+                            <tr><th>Keluhan</th><td>{{ reservasi.keluhan }}</td></tr>
+                            <tr>
+                                <th>Status saat ini</th>
+                                <td><span class="badge text-bg-primary">{{ reservasi.status_label }}</span></td>
+                            </tr>
+                            {% if reservasi.nomor_antrean %}
+                                <tr><th>Nomor antrean</th><td><strong>{{ reservasi.nomor_antrean }}</strong></td></tr>
+                            {% endif %}
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="content-card">
+                    <h5 class="fw-bold mb-2">Proses Reservasi</h5>
+                    <p class="text-secondary small">
+                        Perubahan yang disimpan langsung dapat dilihat pasien melalui menu Cek Status menggunakan kode reservasi dan nomor WhatsApp.
+                    </p>
+
+                    {% if boleh_diproses_admin %}
+                    <form method="post" action="{% url 'administrator:reservation_update_status' reservasi.id %}">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Keputusan Administrator</label>
+                            <select name="status" class="form-select">
+                                {% for value, label in status_list %}
+                                    <option value="{{ value }}" {% if reservasi.status == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Alasan / Catatan untuk Pasien</label>
+                            <textarea name="alasan" class="form-control" rows="5" placeholder="Contoh: Reservasi diterima. Silakan hadir 15 menit lebih awal.">{{ reservasi.alasan }}</textarea>
+                            <div class="form-text">Wajib diisi ketika reservasi ditolak, dibatalkan, atau dijadwalkan ulang.</div>
+                        </div>
+                        <div class="d-grid"><button class="btn btn-success">Simpan Keputusan</button></div>
+                    </form>
+                    {% else %}
+                    <div class="alert alert-info mb-0">
+                        Reservasi sudah masuk tahap pelayanan dokter. Administrator hanya dapat melihat perkembangan statusnya.
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="content-card mt-4">
+                    <h6 class="fw-bold">Cara pasien mengetahui keputusan</h6>
+                    <ol class="small text-secondary mb-0 ps-3">
+                        <li>Pasien membuka menu <strong>Cek Status</strong>.</li>
+                        <li>Masukkan kode <strong>{{ reservasi.kode_reservasi }}</strong>.</li>
+                        <li>Masukkan nomor WhatsApp yang digunakan saat reservasi.</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
