@@ -145,12 +145,6 @@ db.sqlite3       database demonstrasi
 
 Lengkapi dengan nama dan NIM sebenarnya sebelum pengumpulan.
 
-| Anggota | NIM | Tugas Utama |
-|---|---|---|
-| Anggota 1 | ... | Halaman depan dan desain publik |
-| Anggota 2 | ... | Dashboard serta form pasien |
-| Anggota 3 | ... | Administrator dan pengelolaan dokter |
-| Anggota 4 | ... | Reservasi, pelayanan dokter, laporan, dan pengujian |
 
 ## Ketentuan GitHub UAS
 
