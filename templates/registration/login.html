@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}
+    Masuk | Smile Care
+{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container">
+        <div class="auth-card">
+            <div class="text-center mb-4">
+                <div class="auth-icon">🦷</div>
+
+                <h2 class="fw-bold mt-3">
+                    Masuk ke Smile Care
+                </h2>
+
+                <p class="text-secondary">
+                    Gunakan nama pengguna dan password Anda.
+                </p>
+            </div>
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        Nama pengguna
+                    </label>
+
+                    <input
+                        type="text"
+                        name="username"
+                        class="form-control form-control-lg"
+                        required
+                        autofocus
+                    >
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">
+                        Password
+                    </label>
+
+                    <input
+                        type="password"
+                        name="password"
+                        class="form-control form-control-lg"
+                        required
+                    >
+                </div>
+
+                {% if next %}
+                    <input
+                        type="hidden"
+                        name="next"
+                        value="{{ next }}"
+                    >
+                {% endif %}
+
+                <button
+                    type="submit"
+                    class="btn btn-primary btn-lg w-100"
+                >
+                    Masuk
+                </button>
+            </form>
+
+            <p class="text-center mt-4 mb-0">
+                Belum memiliki akun?
+
+                <a href="{% url 'registrasi' %}">
+                    Daftar sebagai pasien
+                </a>
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}

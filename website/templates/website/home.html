@@ -1,0 +1,103 @@
+{% extends "website/base.html" %}
+{% load static %}
+
+{% block title %}Smile Care | Klinik Gigi drg. Effrin{% endblock %}
+
+{% block content %}
+<section class="hero-section py-5">
+    <div class="container py-lg-5">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6" data-aos="fade-right">
+                <span class="availability-badge">🕒 Praktik 12.00–21.00 WIB</span>
+                <h1 class="display-4 fw-bold mt-3">
+                    Perawatan Gigi Lebih <span class="text-primary">Mudah & Cepat</span> di Smile Care
+                </h1>
+                <p class="lead text-secondary mt-3">
+                    Isi data pasien dan tentukan jadwal secara online. Registrasi Kunjungan akan langsung masuk ke dashboard admin dan drg. Effrin.
+                </p>
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    <a href="{% url 'reservasi' %}" class="btn btn-primary btn-lg">Registrasi Kunjungan Sekarang</a>
+                    <a href="#layanan" class="btn btn-outline-primary btn-lg">Lihat Layanan</a>
+                </div>
+                <div class="row g-3 mt-4 hero-points">
+                    <div class="col-4"><strong>Online</strong><span>Registrasi Kunjungan</span></div>
+                    <div class="col-4"><strong>{{ jumlah_dokter }} Dokter</strong><span>Aktif di Smile Care</span></div>
+                    <div class="col-4"><strong>Terintegrasi</strong><span>Admin & Dokter</span></div>
+                </div>
+            </div>
+
+            <div class="col-lg-6 text-center" data-aos="fade-left">
+                <div class="doctor-hero-card">
+                    {% if dokter and dokter.foto %}
+                        <img src="{{ dokter.foto.url }}" class="img-fluid hero-img" alt="drg. Effrin">
+                    {% else %}
+                        <img src="{% static 'website/img/dokter-effrin.jpg' %}" class="img-fluid hero-img" alt="drg. Effrin">
+                    {% endif %}
+                    <div class="doctor-caption">
+                        <h4 class="mb-1">drg. Effrin</h4>
+                        <p class="mb-0">Dokter Gigi Umum</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="feature-strip py-4">
+    <div class="container">
+        <div class="row g-3 text-center">
+            <div class="col-6 col-md-3"><div class="feature-item"><span>👩‍⚕️</span><strong>Dokter</strong><small>Profil & keahlian</small></div></div>
+            <div class="col-6 col-md-3"><div class="feature-item"><span>📅</span><strong>Jadwal</strong><small>Pilih waktu datang</small></div></div>
+            <div class="col-6 col-md-3"><div class="feature-item"><span>✨</span><strong>Layanan</strong><small>Perawatan lengkap</small></div></div>
+            <div class="col-6 col-md-3"><div class="feature-item"><span>✅</span><strong>Konfirmasi</strong><small>Dikelola admin</small></div></div>
+        </div>
+    </div>
+</section>
+
+<section id="layanan" class="section-space bg-light">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <span class="section-label">Layanan Smile Care</span>
+            <h2 class="fw-bold mt-2">Perawatan untuk Kesehatan Gigi Anda</h2>
+            <p class="text-secondary">Pilih layanan ketika mengisi formulir registrasi kunjungan pasien.</p>
+        </div>
+
+        <div class="row g-4">
+            {% for layanan in layanan_list %}
+                <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
+                    <div class="service-card h-100">
+                        <div class="service-icon">🦷</div>
+                        <h5 class="fw-bold">{{ layanan.nama }}</h5>
+                        <p class="text-secondary">{{ layanan.deskripsi|default:"Perawatan gigi profesional di Smile Care."|truncatechars:95 }}</p>
+                        <div class="service-meta">
+                            <span>{{ layanan.estimasi_durasi }} menit</span>
+                            <strong class="text-primary">{{ layanan.harga_format }}</strong>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12"><div class="alert alert-info">Layanan belum ditambahkan oleh administrator.</div></div>
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="{% url 'layanan' %}" class="btn btn-outline-primary">Lihat Semua Layanan</a>
+        </div>
+    </div>
+</section>
+
+<section class="section-space">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="section-label">Cara Registrasi Kunjungan</span>
+            <h2 class="fw-bold mt-2">Tiga Langkah Sederhana</h2>
+        </div>
+        <div class="row g-4 text-center">
+            <div class="col-md-4"><div class="step-card"><span>01</span><h5>Isi Data Pasien</h5><p>Lengkapi identitas dan nomor HP yang dapat dihubungi.</p></div></div>
+            <div class="col-md-4"><div class="step-card"><span>02</span><h5>Pilih Layanan & Jadwal</h5><p>Tentukan perawatan, tanggal, dan jam kunjungan yang tepat.</p></div></div>
+            <div class="col-md-4"><div class="step-card"><span>03</span><h5>Tunggu Konfirmasi</h5><p>Admin memeriksa registrasi kunjungan dan drg. Effrin melihat jadwal pasien.</p></div></div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Data Dokter | Smile Care{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container">
+        <div class="dashboard-heading">
+            <div>
+                <span class="section-label">Data Utama</span>
+                <h2 class="fw-bold mt-2 mb-1">Data Dokter</h2>
+                <p class="text-secondary mb-0">
+                    Saat ini Smile Care dilayani drg. Effrin. Menu ini tetap menyediakan CRUD agar klinik dapat menambah dokter mitra di kemudian hari.
+                </p>
+            </div>
+            <a href="{% url 'administrator:doctor_create' %}" class="btn btn-primary">
+                + Tambah Dokter
+            </a>
+        </div>
+
+        <div class="content-card mb-4">
+            <form method="get" class="row g-2 align-items-end">
+                <div class="col-md-9">
+                    <label class="form-label fw-semibold">Cari dokter</label>
+                    <input
+                        type="text"
+                        name="keyword"
+                        class="form-control"
+                        placeholder="Nama, username, email, SIP, atau spesialisasi"
+                        value="{{ keyword }}"
+                    >
+                </div>
+                <div class="col-md-3 d-grid">
+                    <button class="btn btn-primary">Cari</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="content-card p-0 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Foto</th>
+                            <th>Dokter</th>
+                            <th>Kontak</th>
+                            <th>Nomor SIP</th>
+                            <th>Spesialisasi</th>
+                            <th>Status</th>
+                            <th class="text-end">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dokter in page_obj %}
+                            <tr>
+                                <td>{{ page_obj.start_index|add:forloop.counter0 }}</td>
+                                <td>
+                                    {% if dokter.foto %}
+                                        <img src="{{ dokter.foto.url }}" alt="{{ dokter.nama_dokter }}" class="rounded-3" style="width:54px;height:54px;object-fit:cover;">
+                                    {% else %}
+                                        <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-primary-subtle text-primary" style="width:54px;height:54px;"><i class="bi bi-person-badge fs-4"></i></span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <strong>{{ dokter.nama_dokter }}</strong>
+                                    <div class="small text-secondary">@{{ dokter.user.username }}</div>
+                                </td>
+                                <td>
+                                    <div>{{ dokter.user.email|default:"-" }}</div>
+                                    <small class="text-secondary">{{ dokter.user.nomor_whatsapp|default:"-" }}</small>
+                                </td>
+                                <td>{{ dokter.nomor_sip }}</td>
+                                <td>{{ dokter.spesialisasi }}</td>
+                                <td>
+                                    {% if dokter.aktif and dokter.user.is_active %}
+                                        <span class="badge text-bg-success">Aktif</span>
+                                    {% else %}
+                                        <span class="badge text-bg-secondary">Nonaktif</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <a href="{% url 'administrator:doctor_update' dokter.id %}" class="btn btn-outline-warning btn-sm">Edit</a>
+                                    <form method="post" action="{% url 'administrator:doctor_toggle' dokter.id %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button class="btn btn-outline-info btn-sm" type="submit">{% if dokter.aktif and dokter.user.is_active %}Nonaktifkan{% else %}Aktifkan{% endif %}</button>
+                                    </form>
+                                    <a href="{% url 'administrator:doctor_delete' dokter.id %}" class="btn btn-outline-danger btn-sm">Hapus</a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="8" class="text-center py-5 text-secondary">
+                                    Belum ada data dokter.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% if page_obj.has_other_pages %}
+            <nav class="mt-4" aria-label="Navigasi data dokter">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}&keyword={{ keyword }}">Sebelumnya</a>
+                        </li>
+                    {% endif %}
+                    <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}&keyword={{ keyword }}">Berikutnya</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

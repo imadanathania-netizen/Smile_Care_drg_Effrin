@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Hapus Dokter | Smile Care{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container">
+        <div class="content-card mx-auto" style="max-width: 650px;">
+            <span class="section-label">Konfirmasi</span>
+            <h2 class="fw-bold mt-2">Hapus Dokter</h2>
+            <p class="text-secondary">
+                Anda akan menghapus <strong>{{ dokter.nama_dokter }}</strong>. Dokter yang sudah memiliki jadwal atau riwayat pelayanan tidak akan dihapus permanen, tetapi otomatis dinonaktifkan agar data lama tetap aman.
+            </p>
+
+            <div class="alert alert-warning mb-4">
+                Pastikan dokter tidak lagi menerima jadwal baru sebelum melanjutkan.
+            </div>
+
+            <form method="post" class="d-flex flex-wrap gap-2 justify-content-end">
+                {% csrf_token %}
+                <a href="{% url 'administrator:doctor_list' %}" class="btn btn-outline-secondary">Batal</a>
+                <button class="btn btn-danger">Hapus / Nonaktifkan</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

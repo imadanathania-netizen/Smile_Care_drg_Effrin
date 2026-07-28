@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ dokter.nama_dokter }} | Smile Care{% endblock %}
+{% block content %}
+<section class="portal-section"><div class="container">
+    <div class="portal-heading"><div><span class="portal-kicker">Profil Dokter</span><h1 class="h2 fw-bold mt-3 mb-1">{{ dokter.nama_dokter }}</h1><p class="text-secondary mb-0">{{ dokter.spesialisasi }}</p></div><a href="{% url 'pasien:dokter_list' %}" class="btn btn-outline-secondary">Kembali</a></div>
+    <div class="row g-4">
+        <div class="col-lg-4"><div class="portal-card text-center h-100">
+            {% if dokter.foto %}<img src="{{ dokter.foto.url }}" alt="{{ dokter.nama_dokter }}" class="rounded-4 mb-3" style="width:180px;height:180px;object-fit:cover;">{% else %}<div class="d-inline-flex align-items-center justify-content-center rounded-4 bg-primary-subtle text-primary mb-3" style="width:180px;height:180px;font-size:4rem;"><i class="bi bi-person-badge"></i></div>{% endif %}
+            <h2 class="h4 fw-bold">{{ dokter.nama_dokter }}</h2><p class="text-primary fw-semibold">{{ dokter.spesialisasi }}</p><p class="text-secondary mb-0">{{ dokter.biografi|default:"Dokter gigi Smile Care." }}</p>
+        </div></div>
+        <div class="col-lg-8"><div class="portal-card">
+            <h2 class="h5 fw-bold mb-1">Jadwal Praktik Tersedia</h2><p class="text-secondary mb-4">Pilih tanggal praktik, lalu tentukan jam kunjungan yang tepat pada langkah berikutnya.</p>
+            <div class="row g-3">
+            {% for item in jadwal %}
+                <div class="col-md-6"><div class="schedule-card">
+                    <div class="d-flex justify-content-between gap-2"><div><div class="schedule-date">{{ item.tanggal|date:"l, d M Y" }}</div><div class="schedule-meta mt-1"><i class="bi bi-clock me-1"></i>{{ item.jam_mulai|time:"H:i" }}–{{ item.jam_selesai|time:"H:i" }} WIB</div></div><span class="badge {% if item.masih_tersedia %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ item.sisa_kuota }} slot</span></div>
+                    <div class="d-grid mt-3">{% if item.masih_tersedia %}<a href="{% url 'pasien:reservasi_create' item.id %}" class="btn btn-primary">Pilih Jam Kunjungan</a>{% else %}<button class="btn btn-light border" disabled>Kuota Penuh</button>{% endif %}</div>
+                </div></div>
+            {% empty %}<div class="col-12"><div class="empty-state"><i class="bi bi-calendar2-x"></i>Belum ada jadwal praktik yang tersedia.</div></div>{% endfor %}
+            </div>
+        </div></div>
+    </div>
+</div></section>
+{% endblock %}

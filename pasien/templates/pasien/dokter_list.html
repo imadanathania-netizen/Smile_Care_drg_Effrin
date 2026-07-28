@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Daftar Dokter | Smile Care{% endblock %}
+{% block content %}
+<section class="portal-section"><div class="container">
+    <div class="portal-heading"><div><span class="portal-kicker">Reservasi</span><h1 class="h2 fw-bold mt-3 mb-1">Pilih Dokter</h1><p class="text-secondary mb-0">Lihat profil dan jadwal dokter Smile Care yang tersedia.</p></div><a href="{% url 'pasien:dashboard' %}" class="btn btn-outline-secondary">Kembali</a></div>
+    <div class="row g-4">
+        {% for item in dokter %}
+        <div class="col-md-6 col-xl-4"><article class="portal-card doctor-card">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                {% if item.foto %}<img src="{{ item.foto.url }}" alt="{{ item.nama_dokter }}" class="avatar-doctor">{% else %}<div class="avatar-doctor d-flex align-items-center justify-content-center bg-primary-subtle text-primary fs-2"><i class="bi bi-person-badge"></i></div>{% endif %}
+                <div><h2 class="h5 fw-bold mb-1">{{ item.nama_dokter }}</h2><p class="text-secondary mb-0">{{ item.spesialisasi }}</p></div>
+            </div>
+            <p class="text-secondary">{{ item.biografi|default:"Dokter gigi Smile Care yang siap membantu menjaga kesehatan gigi dan mulut Anda."|truncatewords:24 }}</p>
+            <div class="d-grid"><a href="{% url 'pasien:dokter_detail' item.id %}" class="btn btn-primary">Lihat Jadwal</a></div>
+        </article></div>
+        {% empty %}<div class="col-12"><div class="portal-card empty-state"><i class="bi bi-person-x"></i>Belum ada dokter aktif.</div></div>{% endfor %}
+    </div>
+</div></section>
+{% endblock %}

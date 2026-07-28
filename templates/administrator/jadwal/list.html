@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block title %}
+Kelola Jadwal Dokter
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h3>Kelola Jadwal Dokter</h3>
+
+        <a
+            href="{% url 'administrator:schedule_create' %}"
+            class="btn btn-primary"
+        >
+            + Tambah Jadwal
+        </a>
+
+    </div>
+
+    <form method="get" class="mb-3">
+
+        <div class="input-group">
+
+            <input
+                type="text"
+                name="keyword"
+                value="{{ keyword }}"
+                class="form-control"
+                placeholder="Cari dokter..."
+            >
+
+            <button class="btn btn-outline-primary">
+
+                Cari
+
+            </button>
+
+        </div>
+
+    </form>
+
+    <div class="card shadow-sm">
+
+        <div class="table-responsive">
+
+            <table class="table table-striped align-middle mb-0">
+
+                <thead class="table-dark">
+
+                    <tr>
+
+                        <th>Dokter</th>
+
+                        <th>Spesialisasi</th>
+
+                        <th>Tanggal</th>
+
+                        <th>Jam</th>
+
+                        <th>Kuota</th>
+
+                        <th>Status</th>
+
+                        <th width="180">
+                            Aksi
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                {% for jadwal in page_obj %}
+
+                    <tr>
+
+                        <td>
+
+                            {{ jadwal.dokter.user.nama_lengkap }}
+
+                        </td>
+
+                        <td>
+
+                            {{ jadwal.dokter.spesialisasi }}
+
+                        </td>
+
+                        <td>
+
+                            {{ jadwal.tanggal }}
+
+                        </td>
+
+                        <td>
+
+                            {{ jadwal.jam_mulai }}
+                            -
+                            {{ jadwal.jam_selesai }}
+
+                        </td>
+
+                        <td>
+
+                            {{ jadwal.kuota }}
+
+                        </td>
+
+                        <td>
+
+                            {% if jadwal.aktif %}
+
+                                <span class="badge bg-success">
+
+                                    Aktif
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-danger">
+
+                                    Nonaktif
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            <a
+                                href="{% url 'administrator:schedule_update' jadwal.id %}"
+                                class="btn btn-warning btn-sm"
+                            >
+                                Edit
+                            </a>
+
+                            <a
+                                href="{% url 'administrator:schedule_delete' jadwal.id %}"
+                                class="btn btn-danger btn-sm"
+                            >
+                                Hapus
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+
+                        <td
+                            colspan="7"
+                            class="text-center py-4"
+                        >
+
+                            Belum ada jadwal dokter.
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    {% if page_obj.has_other_pages %}
+
+    <nav class="mt-3">
+
+        <ul class="pagination justify-content-center">
+
+            {% if page_obj.has_previous %}
+
+            <li class="page-item">
+
+                <a
+                    class="page-link"
+                    href="?page={{ page_obj.previous_page_number }}&keyword={{ keyword }}"
+                >
+
+                    Sebelumnya
+
+                </a>
+
+            </li>
+
+            {% endif %}
+
+            <li class="page-item active">
+
+                <span class="page-link">
+
+                    {{ page_obj.number }}
+
+                </span>
+
+            </li>
+
+            {% if page_obj.has_next %}
+
+            <li class="page-item">
+
+                <a
+                    class="page-link"
+                    href="?page={{ page_obj.next_page_number }}&keyword={{ keyword }}"
+                >
+
+                    Berikutnya
+
+                </a>
+
+            </li>
+
+            {% endif %}
+
+        </ul>
+
+    </nav>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

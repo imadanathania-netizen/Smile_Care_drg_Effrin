@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Buat Reservasi | Smile Care{% endblock %}
+{% block content %}
+<section class="portal-section"><div class="container" style="max-width:980px;">
+    <div class="portal-heading"><div><span class="portal-kicker">Form Reservasi</span><h1 class="h2 fw-bold mt-3 mb-1">Pilih Jam Kunjungan</h1><p class="text-secondary mb-0">Pilih jam kedatangan yang tepat di dalam rentang praktik dokter.</p></div><a href="{% url 'pasien:dokter_detail' jadwal.dokter.id %}" class="btn btn-outline-secondary">Kembali</a></div>
+    <div class="row g-4">
+        <div class="col-lg-5"><div class="portal-card h-100"><h2 class="h5 fw-bold mb-3">Ringkasan Jadwal</h2><dl class="row mb-0"><dt class="col-5 text-secondary">Dokter</dt><dd class="col-7 fw-semibold">{{ jadwal.dokter.nama_dokter }}</dd><dt class="col-5 text-secondary">Tanggal</dt><dd class="col-7">{{ jadwal.tanggal|date:"d F Y" }}</dd><dt class="col-5 text-secondary">Rentang praktik</dt><dd class="col-7">{{ jadwal.jam_mulai|time:"H:i" }}–{{ jadwal.jam_selesai|time:"H:i" }} WIB</dd><dt class="col-5 text-secondary">Sisa kuota</dt><dd class="col-7">{{ jadwal.sisa_kuota }} pasien</dd></dl><hr><p class="small text-secondary mb-0"><i class="bi bi-info-circle me-1"></i>Reservasi akan berstatus <strong>menunggu konfirmasi</strong> sampai diproses administrator.</p></div></div>
+        <div class="col-lg-7"><div class="portal-card"><form method="post" novalidate>{% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="mb-3"><label for="{{ form.layanan.id_for_label }}" class="form-label fw-semibold">Layanan <span class="text-danger">*</span></label>{{ form.layanan }}{% for error in form.layanan.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+            <div class="mb-3"><label for="{{ form.jam_kunjungan.id_for_label }}" class="form-label fw-semibold">Jam kunjungan <span class="text-danger">*</span></label>{{ form.jam_kunjungan }}<div class="form-text">Pasien datang sesuai jam yang dipilih, bukan bebas di sepanjang rentang praktik.</div>{% for error in form.jam_kunjungan.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+            <div class="mb-4"><label for="{{ form.keluhan.id_for_label }}" class="form-label fw-semibold">Keluhan / Tujuan Kunjungan <span class="text-danger">*</span></label>{{ form.keluhan }}<div class="form-text">Minimal 5 karakter agar dokter memahami kebutuhan awal Anda.</div>{% for error in form.keluhan.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}</div>
+            <div class="d-grid"><button class="btn btn-primary btn-lg">Kirim Reservasi</button></div>
+        </form></div></div>
+    </div>
+</div></section>
+{% endblock %}

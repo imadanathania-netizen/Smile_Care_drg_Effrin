@@ -1,0 +1,106 @@
+{% extends "website/base.html" %}
+
+{% block title %}Cek Status Registrasi Kunjungan | Smile Care{% endblock %}
+
+{% block content %}
+<section class="status-check-section py-5">
+    <div class="container">
+        <div class="row justify-content-center g-4">
+            <div class="col-lg-5">
+                <div class="status-search-card h-100">
+                    <span class="section-label">Pelacakan Registrasi Kunjungan</span>
+                    <h2 class="fw-bold mt-2">Cek Status Registrasi Kunjungan</h2>
+                    <p class="text-secondary">
+                        Masukkan kode registrasi kunjungan dan nomor WhatsApp yang digunakan saat mendaftar. Data ini menjaga status pasien tidak dapat dilihat sembarang orang.
+                    </p>
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="{{ form.kode_reservasi.id_for_label }}">{{ form.kode_reservasi.label }}</label>
+                            {{ form.kode_reservasi }}
+                            {% for error in form.kode_reservasi.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold" for="{{ form.nomor_whatsapp.id_for_label }}">{{ form.nomor_whatsapp.label }}</label>
+                            {{ form.nomor_whatsapp }}
+                            {% for error in form.nomor_whatsapp.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                        </div>
+                        <div class="d-grid">
+                            <button class="btn btn-primary btn-lg">Tampilkan Status</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                {% if reservasi %}
+                    <div class="status-result-card h-100">
+                        <div class="d-flex flex-wrap justify-content-between gap-3 align-items-start mb-4">
+                            <div>
+                                <small class="text-secondary">Kode registrasi kunjungan</small>
+                                <h3 class="fw-bold mb-0">{{ reservasi.kode_reservasi }}</h3>
+                            </div>
+                            {% if reservasi.status == 'DITERIMA' %}
+                                <span class="badge text-bg-success fs-6">{{ reservasi.status_label }}</span>
+                            {% elif reservasi.status == 'DITOLAK' or reservasi.status == 'DIBATALKAN' %}
+                                <span class="badge text-bg-danger fs-6">{{ reservasi.status_label }}</span>
+                            {% elif reservasi.status == 'SELESAI' %}
+                                <span class="badge text-bg-primary fs-6">{{ reservasi.status_label }}</span>
+                            {% else %}
+                                <span class="badge text-bg-warning fs-6">{{ reservasi.status_label }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="status-detail-grid">
+                            <div><small>Pasien</small><strong>{{ reservasi.pasien.nama_lengkap }}</strong></div>
+                            <div><small>Dokter</small><strong>{{ reservasi.dokter.nama_dokter }}</strong></div>
+                            <div><small>Layanan</small><strong>{{ reservasi.layanan.nama }}</strong></div>
+                            <div><small>Jadwal</small><strong>{{ reservasi.jadwal.tanggal|date:"d M Y" }}, {{ reservasi.jam_kunjungan_format }} WIB</strong></div>
+                            {% if reservasi.nomor_antrean %}
+                                <div><small>Nomor antrean</small><strong>{{ reservasi.nomor_antrean }}</strong></div>
+                            {% endif %}
+                            <div><small>Diperbarui</small><strong>{{ reservasi.diperbarui_pada|date:"d M Y H:i" }}</strong></div>
+                        </div>
+
+                        {% if reservasi.alasan %}
+                            <div class="alert {% if reservasi.status == 'DITOLAK' %}alert-danger{% else %}alert-info{% endif %} mt-4 mb-0">
+                                <strong>Catatan petugas:</strong><br>
+                                {{ reservasi.alasan }}
+                            </div>
+                        {% endif %}
+
+                        <div class="status-guide mt-4">
+                            {% if reservasi.status == 'MENUNGGU' %}
+                                Petugas belum mengambil keputusan. Silakan cek kembali secara berkala.
+                            {% elif reservasi.status == 'DITERIMA' %}
+                                Registrasi Kunjungan diterima. Datang 10–15 menit sebelum jadwal dan tunjukkan kode registrasi kunjungan.
+                            {% elif reservasi.status == 'DITOLAK' %}
+                                Registrasi Kunjungan belum dapat diterima. Baca alasan petugas dan buat registrasi kunjungan baru bila diperlukan.
+                            {% elif reservasi.status == 'DIJADWALKAN_ULANG' %}
+                                Jadwal telah diperbarui. Periksa tanggal dan jam terbaru di atas.
+                            {% elif reservasi.status == 'SELESAI' %}
+                                Pelayanan telah selesai. Terima kasih telah menggunakan Smile Care.
+                            {% else %}
+                                Status registrasi kunjungan sedang diproses oleh klinik.
+                            {% endif %}
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="status-placeholder-card h-100">
+                        <div class="status-placeholder-icon">🔎</div>
+                        <h3 class="fw-bold">Status akan tampil di sini</h3>
+                        <p class="text-secondary mb-0">
+                            Setelah petugas menerima atau menolak registrasi kunjungan, perubahan langsung terlihat pada halaman ini tanpa pasien harus login.
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

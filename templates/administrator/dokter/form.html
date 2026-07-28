@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}{{ judul }} | Smile Care{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+    <div class="container">
+        <div class="mx-auto" style="max-width: 920px;">
+            <div class="mb-4">
+                <span class="section-label">CRUD Dokter</span>
+                <h2 class="fw-bold mt-2 mb-1">{{ judul }}</h2>
+                <p class="text-secondary mb-0">{{ subjudul }}</p>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" novalidate class="content-card">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <div class="form-section-panel mb-4">
+                    <h5 class="fw-bold mb-3">Akun Dokter</h5>
+                    <div class="row g-3">
+                        {% for field in form %}
+                            {% if field.name == 'first_name' or field.name == 'last_name' or field.name == 'username' or field.name == 'email' or field.name == 'nomor_whatsapp' or field.name == 'password' %}
+                                <div class="{% if field.name == 'password' %}col-12{% else %}col-md-6{% endif %}">
+                                    <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                    {{ field }}
+                                    {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                                    {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="form-section-panel mb-4">
+                    <h5 class="fw-bold mb-3">Profil Praktik</h5>
+                    <div class="row g-3">
+                        {% for field in form %}
+                            {% if field.name == 'nomor_sip' or field.name == 'spesialisasi' or field.name == 'biografi' or field.name == 'foto' or field.name == 'aktif' %}
+                                {% if field.name == 'aktif' %}
+                                    <div class="col-12">
+                                        <div class="form-check form-switch">
+                                            {{ field }}
+                                            <label class="form-check-label fw-semibold" for="{{ field.id_for_label }}">Dokter aktif dan dapat dijadwalkan</label>
+                                        </div>
+                                        {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                {% else %}
+                                    <div class="{% if field.name == 'biografi' or field.name == 'foto' %}col-12{% else %}col-md-6{% endif %}">
+                                        <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                        {{ field }}
+                                        {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                                        {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                    </div>
+                                {% endif %}
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 justify-content-end">
+                    <a href="{% url 'administrator:doctor_list' %}" class="btn btn-outline-secondary">Batal</a>
+                    <button type="submit" class="btn btn-primary">Simpan Dokter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

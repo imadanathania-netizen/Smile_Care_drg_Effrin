@@ -1,0 +1,53 @@
+{% extends "website/base.html" %}
+
+{% block title %}Jadwal Praktik | Smile Care{% endblock %}
+
+{% block content %}
+<section class="page-header py-5">
+    <div class="container text-center">
+        <span class="section-label">Jadwal Praktik</span>
+        <h1 class="fw-bold mt-2">Jadwal Dokter Smile Care</h1>
+        <p class="text-secondary">Jam praktik umum pukul 12.00–21.00 WIB.</p>
+    </div>
+</section>
+
+<section class="pb-5">
+    <div class="container">
+        <div class="content-card mx-auto schedule-card">
+            {% if jadwal_list %}
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Dokter</th>
+                                <th>Tanggal</th>
+                                <th>Jam</th>
+                                <th>Sisa Kuota</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in jadwal_list %}
+                                <tr>
+                                    <td><strong>{{ item.dokter.nama_dokter }}</strong></td>
+                                    <td>{{ item.tanggal|date:"d F Y" }}</td>
+                                    <td>{{ item.jam_mulai|time:"H:i" }}–{{ item.jam_selesai|time:"H:i" }}</td>
+                                    <td>{{ item.sisa_kuota }}</td>
+                                    <td class="text-end"><a href="{% url 'reservasi' %}" class="btn btn-sm btn-primary">Registrasi Kunjungan</a></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-4">
+                    <div class="display-5 mb-3">📅</div>
+                    <h4>Belum ada jadwal praktik yang tersedia</h4>
+                    <p class="text-secondary">Pasien tetap dapat memilih dokter, tanggal, dan jam melalui formulir registrasi kunjungan.</p>
+                    <a href="{% url 'reservasi' %}" class="btn btn-primary">Pilih Jadwal</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

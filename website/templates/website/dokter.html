@@ -1,0 +1,55 @@
+{% extends "website/base.html" %}
+{% load static %}
+
+{% block title %}Dokter | Smile Care{% endblock %}
+
+{% block content %}
+<section class="page-header py-5">
+    <div class="container text-center">
+        <span class="section-label">Dokter Smile Care</span>
+        <h1 class="fw-bold mt-2">Dokter yang Menangani Pasien</h1>
+        <p class="text-secondary">
+            Smile Care saat ini dilayani drg. Effrin dan siap menampilkan dokter mitra lain ketika kerja sama klinik berkembang.
+        </p>
+    </div>
+</section>
+
+<section class="pb-5">
+    <div class="container">
+        <div class="row g-4 justify-content-center">
+            {% for item in dokter_list %}
+                <div class="col-lg-9">
+                    <div class="doctor-profile-card mx-auto">
+                        <div class="row align-items-center g-4">
+                            <div class="col-md-5 text-center">
+                                {% if item.foto %}
+                                    <img src="{{ item.foto.url }}" class="doctor-profile-img" alt="{{ item.nama_dokter }}">
+                                {% else %}
+                                    <img src="{% static 'website/img/dokter-effrin.jpg' %}" class="doctor-profile-img" alt="{{ item.nama_dokter }}">
+                                {% endif %}
+                            </div>
+                            <div class="col-md-7">
+                                <span class="badge bg-primary-subtle text-primary mb-3">Dokter Aktif</span>
+                                <h2 class="fw-bold">{{ item.nama_dokter }}</h2>
+                                <h5 class="text-primary">{{ item.spesialisasi }}</h5>
+                                <p class="text-secondary mt-3">
+                                    {{ item.biografi|default:"Dokter gigi yang memberikan pemeriksaan, konsultasi, dan perawatan gigi di Smile Care." }}
+                                </p>
+                                <div class="profile-facts">
+                                    <div><small>Nomor SIP</small><strong>{{ item.nomor_sip }}</strong></div>
+                                    <div><small>Jam Praktik</small><strong>12.00–21.00 WIB</strong></div>
+                                </div>
+                                <a href="{% url 'reservasi' %}" class="btn btn-primary mt-4">Registrasi Kunjungan dengan {{ item.nama_dokter }}</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-lg-8">
+                    <div class="alert alert-warning">Belum ada dokter aktif. Silakan hubungi administrator.</div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
