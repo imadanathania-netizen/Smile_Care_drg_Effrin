@@ -24,7 +24,6 @@
 
         <div class="collapse navbar-collapse" id="navbarUtama">
             <ul class="navbar-nav ms-auto align-items-xl-center gap-xl-1 py-3 py-xl-0">
-                <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Beranda</a></li>
 
                 {% if user.is_authenticated %}
                     {% if user.role == 'ADMINISTRATOR' %}
