@@ -32,23 +32,23 @@ urlpatterns = [
     ),
 
     # ==========================
-    # Reservasi
+    # Registrasi Kunjungan
     # ==========================
 
     path(
-        "reservasi/tambah/<int:jadwal_id>/",
+        "registrasi-kunjungan/tambah/<int:jadwal_id>/",
         views.reservasi_create,
         name="reservasi_create",
     ),
 
     path(
-        "reservasi/",
+        "registrasi-kunjungan/",
         views.reservasi_list,
         name="reservasi_list",
     ),
 
     path(
-        "reservasi/<int:pk>/",
+        "registrasi-kunjungan/<int:pk>/",
         views.reservasi_detail,
         name="reservasi_detail",
     ),

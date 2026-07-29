@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Data Reservasi | Smile Care{% endblock %}
+{% block title %}Data Registrasi Kunjungan | Smile Care{% endblock %}
 
 {% block content %}
 <section class="dashboard-section">
@@ -8,8 +8,8 @@
         <div class="dashboard-heading">
             <div>
                 <span class="section-label">Proses Utama</span>
-                <h2 class="fw-bold mt-2 mb-1">Data Reservasi</h2>
-                <p class="text-secondary mb-0">Daftar seluruh reservasi yang masuk dari pasien.</p>
+                <h2 class="fw-bold mt-2 mb-1">Data Registrasi Kunjungan</h2>
+                <p class="text-secondary mb-0">Daftar seluruh registrasi kunjungan yang masuk dari pasien.</p>
             </div>
             <a href="{% url 'home' %}" class="btn btn-outline-primary">Lihat Halaman Publik</a>
         </div>
@@ -17,7 +17,7 @@
         <div class="content-card mb-4">
             <form method="get" class="row g-3 align-items-end">
                 <div class="col-md-7">
-                    <label class="form-label fw-semibold">Cari reservasi</label>
+                    <label class="form-label fw-semibold">Cari registrasi kunjungan</label>
                     <input
                         type="text"
                         name="keyword"
@@ -94,8 +94,8 @@
                         {% empty %}
                             <tr>
                                 <td colspan="8" class="text-center py-5">
-                                    <strong>Belum ada reservasi yang sesuai.</strong>
-                                    <div class="text-secondary mt-1">Reservasi dari halaman pasien akan muncul di sini.</div>
+                                    <strong>Belum ada registrasi kunjungan yang sesuai.</strong>
+                                    <div class="text-secondary mt-1">Registrasi Kunjungan dari halaman pasien akan muncul di sini.</div>
                                 </td>
                             </tr>
                         {% endfor %}

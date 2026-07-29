@@ -10,6 +10,7 @@ from administrator.models import (
     ProfilDokter,
     RekamMedis,
     Reservasi,
+    RiwayatStatusReservasi,
     User,
 )
 
@@ -18,19 +19,33 @@ from .forms import EditProfilPasienForm, ReservasiForm
 
 @role_required(User.Role.PASIEN)
 def dashboard_pasien(request):
+    hari_ini = timezone.localdate()
     reservasi = (
         Reservasi.objects.filter(pasien=request.user)
         .select_related(
-            "jadwal",
-            "jadwal__dokter",
-            "jadwal__dokter__user",
-            "layanan",
+            "jadwal", "jadwal__dokter", "jadwal__dokter__user", "layanan", "diproses_oleh"
         )
         .order_by("-jadwal__tanggal", "-jam_kunjungan")
     )
-
+    kunjungan_berikutnya = (
+        reservasi.filter(
+            jadwal__tanggal__gte=hari_ini,
+            status__in=[Reservasi.Status.DITERIMA, Reservasi.Status.DIJADWALKAN_ULANG],
+        )
+        .order_by("jadwal__tanggal", "jam_kunjungan")
+        .first()
+    )
+    notifikasi_status = (
+        RiwayatStatusReservasi.objects.filter(reservasi__pasien=request.user)
+        .select_related("reservasi", "dilakukan_oleh")
+        .order_by("-dibuat_pada")[:6]
+    )
     context = {
         "jumlah_reservasi": reservasi.count(),
+        "reservasi_menunggu": reservasi.filter(status=Reservasi.Status.MENUNGGU).count(),
+        "reservasi_diterima": reservasi.filter(
+            status__in=[Reservasi.Status.DITERIMA, Reservasi.Status.DIJADWALKAN_ULANG]
+        ).count(),
         "reservasi_aktif": reservasi.filter(
             status__in=[
                 Reservasi.Status.MENUNGGU,
@@ -45,6 +60,9 @@ def dashboard_pasien(request):
             reservasi__status=Reservasi.Status.SELESAI,
         ).count(),
         "reservasi_terbaru": reservasi[:5],
+        "kunjungan_berikutnya": kunjungan_berikutnya,
+        "notifikasi_status": notifikasi_status,
+        "akun_diverifikasi": request.user.status_verifikasi == User.StatusVerifikasi.DITERIMA,
     }
     return render(request, "pasien/dashboard.html", context)
 
@@ -117,11 +135,11 @@ def reservasi_create(request, jadwal_id):
 
                 messages.success(
                     request,
-                    "Reservasi berhasil dibuat dan sedang menunggu konfirmasi administrator.",
+                    "Registrasi kunjungan berhasil dibuat dan sedang menunggu konfirmasi petugas.",
                 )
                 return redirect("pasien:reservasi_detail", pk=reservasi.pk)
             except ValidationError as error:
-                pesan = error.messages[0] if error.messages else "Reservasi tidak dapat disimpan."
+                pesan = error.messages[0] if error.messages else "Registrasi kunjungan tidak dapat disimpan."
                 messages.warning(request, pesan)
     else:
         form = ReservasiForm(jadwal=jadwal)

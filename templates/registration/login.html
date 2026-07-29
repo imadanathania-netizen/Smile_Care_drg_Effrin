@@ -22,9 +22,7 @@
 
             {% if form.non_field_errors %}
                 <div class="alert alert-danger">
-                    Nama pengguna atau password salah.
-                    Akun yang belum diaktifkan juga belum
-                    dapat digunakan untuk login.
+                    {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
                 </div>
             {% endif %}
 

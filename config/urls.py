@@ -40,6 +40,10 @@ urlpatterns = [
         include("dokter.urls"),
     ),
     path(
+        "petugas/",
+        include("petugas.urls"),
+    ),
+    path(
         "pasien/",
         include("pasien.urls"),
     ),

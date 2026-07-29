@@ -1,9 +1,180 @@
 {% extends "base.html" %}
-{% block title %}Dashboard Dokter | Smile Care{% endblock %}
+
+{% block title %}
+Dashboard Dokter | Smile Care
+{% endblock %}
+
 {% block content %}
-<section class="portal-section"><div class="container">
-    <div class="portal-heading"><div><span class="portal-kicker"><i class="bi bi-person-badge"></i> Portal Dokter</span><h1 class="h2 fw-bold mt-3 mb-1">Selamat datang, {{ profil_dokter.nama_dokter|default:user.nama_lengkap }}</h1><p class="text-secondary mb-0">Kelola antrean pasien dan selesaikan pemeriksaan sesuai jadwal.</p></div><a href="{% url 'dokter:reservasi_list' %}" class="btn btn-primary">Lihat Semua Pasien</a></div>
-    <div class="row g-3 mb-4"><div class="col-sm-6 col-xl-3"><div class="stat-card"><span class="stat-icon"><i class="bi bi-people"></i></span><span class="stat-value">{{ jumlah_reservasi }}</span><span class="stat-label">Total reservasi</span></div></div><div class="col-sm-6 col-xl-3"><div class="stat-card"><span class="stat-icon"><i class="bi bi-calendar-check"></i></span><span class="stat-value">{{ pasien_hari_ini }}</span><span class="stat-label">Pasien hari ini</span></div></div><div class="col-sm-6 col-xl-3"><div class="stat-card"><span class="stat-icon"><i class="bi bi-hourglass-split"></i></span><span class="stat-value">{{ menunggu_pemeriksaan }}</span><span class="stat-label">Menunggu pelayanan</span></div></div><div class="col-sm-6 col-xl-3"><div class="stat-card"><span class="stat-icon"><i class="bi bi-activity"></i></span><span class="stat-value">{{ sedang_diperiksa }}</span><span class="stat-label">Sedang diperiksa</span></div></div></div>
-    <div class="portal-card p-0 overflow-hidden"><div class="d-flex justify-content-between align-items-center p-4 border-bottom"><div><h2 class="h5 fw-bold mb-1">Antrean Mendatang</h2><p class="small text-secondary mb-0">Admin mengonfirmasi reservasi; dokter mencatat kehadiran dan pemeriksaan.</p></div><a href="{% url 'dokter:jadwal_list' %}" class="btn btn-outline-primary btn-sm">Jadwal Saya</a></div><div class="table-responsive"><table class="table sc-table align-middle mb-0"><thead><tr><th>Pasien</th><th>Layanan</th><th>Jadwal</th><th>Status</th><th></th></tr></thead><tbody>{% for item in reservasi %}<tr><td><strong>{{ item.pasien.nama_lengkap }}</strong><div class="small text-secondary">{{ item.nomor_whatsapp }}</div></td><td>{{ item.layanan.nama }}</td><td>{{ item.jadwal.tanggal|date:"d M Y" }}<div class="small text-secondary">{{ item.jam_kunjungan_format }} WIB</div></td><td><span class="status-badge status-{{ item.status }}">{{ item.status_label }}</span></td><td class="text-end"><a href="{% url 'dokter:reservasi_detail' item.id %}" class="btn btn-outline-primary btn-sm">Proses</a></td></tr>{% empty %}<tr><td colspan="5"><div class="empty-state"><i class="bi bi-calendar2-check"></i>Belum ada antrean mendatang.</div></td></tr>{% endfor %}</tbody></table></div></div>
-</div></section>
+
+<section class="portal-section">
+
+<div class="container">
+
+<div class="mb-4">
+<h2 class="fw-bold">
+Dashboard Dokter
+</h2>
+
+<p class="text-secondary">
+Tanggal :
+{{ tanggal_hari_ini|date:"d F Y" }}
+</p>
+</div>
+
+<div class="row g-3 mb-4">
+
+<div class="col-md-3">
+<div class="stat-card">
+<div class="stat-value">
+{{ jumlah_pasien }}
+</div>
+
+<div class="stat-label">
+Pasien Hari Ini
+</div>
+
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="stat-card">
+<div class="stat-value">
+{{ menunggu }}
+</div>
+
+<div class="stat-label">
+Menunggu
+</div>
+
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="stat-card">
+<div class="stat-value">
+{{ hadir }}
+</div>
+
+<div class="stat-label">
+Hadir
+</div>
+
+</div>
+</div>
+
+<div class="col-md-3">
+<div class="stat-card">
+<div class="stat-value">
+{{ selesai }}
+</div>
+
+<div class="stat-label">
+Selesai
+</div>
+
+</div>
+</div>
+
+</div>
+
+<div class="portal-card">
+
+<h4 class="mb-3">
+
+Daftar Pasien Hari Ini
+
+</h4>
+
+<div class="table-responsive">
+
+<table class="table">
+
+<thead>
+
+<tr>
+
+<th>Pasien</th>
+
+<th>Layanan</th>
+
+<th>Jam</th>
+
+<th>Status</th>
+
+<th></th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for item in pasien_hari_ini %}
+
+<tr>
+
+<td>
+
+{{ item.pasien.nama_lengkap }}
+
+</td>
+
+<td>
+
+{{ item.layanan.nama }}
+
+</td>
+
+<td>
+
+{{ item.jam_kunjungan }}
+
+</td>
+
+<td>
+
+{{ item.get_status_display }}
+
+</td>
+
+<td>
+
+<a
+href="{% url 'dokter:pasien_detail' item.id %}"
+class="btn btn-primary btn-sm">
+
+Detail
+
+</a>
+
+</td>
+
+</tr>
+
+{% empty %}
+
+<tr>
+
+<td colspan="5" class="text-center">
+
+Belum ada pasien hari ini.
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
 {% endblock %}

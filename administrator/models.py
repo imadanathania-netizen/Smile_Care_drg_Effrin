@@ -9,8 +9,51 @@ from django.utils import timezone
 class User(AbstractUser):
     class Role(models.TextChoices):
         ADMINISTRATOR = "ADMINISTRATOR", "Administrator"
+        PETUGAS = "PETUGAS", "Petugas"
         DOKTER = "DOKTER", "Dokter"
         PASIEN = "PASIEN", "Pasien"
+
+    class StatusVerifikasi(models.TextChoices):
+        MENUNGGU = "MENUNGGU", "Menunggu verifikasi"
+        DITERIMA = "DITERIMA", "Diterima"
+        DITOLAK = "DITOLAK", "Ditolak"
+
+    nik = models.CharField(
+        max_length=16,
+        unique=True,
+        null=True,
+        blank=True,
+        verbose_name="NIK",
+        help_text="Nomor Induk Kependudukan terdiri dari 16 digit.",
+    )
+
+    status_verifikasi = models.CharField(
+        max_length=20,
+        choices=StatusVerifikasi.choices,
+        default=StatusVerifikasi.MENUNGGU,
+        verbose_name="Status verifikasi",
+    )
+
+    alasan_verifikasi = models.TextField(
+        blank=True,
+        verbose_name="Catatan verifikasi",
+    )
+
+    verifikasi_oleh = models.ForeignKey(
+        "self",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="akun_yang_diverifikasi",
+        limit_choices_to={"role": "PETUGAS"},
+        verbose_name="Diverifikasi oleh",
+    )
+
+    verifikasi_pada = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name="Diverifikasi pada",
+    )
 
     role = models.CharField(
         max_length=20,
@@ -73,6 +116,10 @@ class User(AbstractUser):
     @property
     def nama_role(self):
         return self.get_role_display()
+
+    @property
+    def status_verifikasi_label(self):
+        return self.get_status_verifikasi_display()
 
     @property
     def whatsapp(self):

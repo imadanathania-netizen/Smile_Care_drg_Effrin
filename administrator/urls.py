@@ -5,6 +5,7 @@ from . import doctor_views
 from . import service_views
 from . import schedule_views
 from . import reservation_views
+from . import user_views
 
 app_name = "administrator"
 
@@ -21,6 +22,40 @@ urlpatterns = [
         "pasien/<int:user_id>/aktifkan/",
         views.aktifkan_pasien,
         name="aktifkan_pasien",
+    ),
+
+    # ==========================
+# CRUD PENGGUNA
+# ==========================
+
+    path(
+        "pengguna/",
+        user_views.user_list,
+        name="user_list",
+    ),
+
+    path(
+        "pengguna/tambah/",
+        user_views.user_create,
+        name="user_create",
+    ),
+
+    path(
+        "pengguna/<int:pk>/edit/",
+        user_views.user_update,
+        name="user_update",
+    ),
+
+    path(
+        "pengguna/<int:pk>/status/",
+        user_views.user_toggle,
+        name="user_toggle",
+    ),
+
+    path(
+        "pengguna/<int:pk>/hapus/",
+        user_views.user_delete,
+        name="user_delete",
     ),
 
     # ==========================

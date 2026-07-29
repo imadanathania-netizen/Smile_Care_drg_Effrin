@@ -202,7 +202,247 @@ class RegistrasiPasienForm(UserCreationForm):
             user.save()
 
         return user
+class PenggunaForm(forms.ModelForm):
+    password = forms.CharField(
+        label="Sandi",
+        required=False,
+        widget=forms.PasswordInput(
+            attrs={
+                "class": "form-control",
+                "placeholder": (
+                    "Isi untuk akun baru atau mengganti sandi"
+                ),
+                "autocomplete": "new-password",
+            }
+        ),
+        help_text=(
+            "Minimal 8 karakter. Saat edit, "
+            "kosongkan jika tidak diubah."
+        ),
+    )
 
+    class Meta:
+        model = User
+        fields = (
+            "role",
+            "first_name",
+            "last_name",
+            "nik",
+            "username",
+            "email",
+            "nomor_whatsapp",
+            "alamat",
+            "tanggal_lahir",
+            "jenis_kelamin",
+            "is_active",
+        )
+
+        labels = {
+            "role": "Hak akses",
+            "first_name": "Nama depan",
+            "last_name": "Nama belakang",
+            "nik": "NIK pasien",
+            "username": "Nama pengguna",
+            "email": "Alamat email",
+            "nomor_whatsapp": "Nomor WhatsApp",
+            "alamat": "Alamat",
+            "tanggal_lahir": "Tanggal lahir",
+            "jenis_kelamin": "Jenis kelamin",
+            "is_active": "Akun aktif",
+        }
+
+        widgets = {
+            "alamat": forms.Textarea(
+                attrs={"rows": 3}
+            ),
+            "tanggal_lahir": forms.DateInput(
+                attrs={"type": "date"}
+            ),
+            "nik": forms.TextInput(
+                attrs={
+                    "maxlength": 16,
+                    "inputmode": "numeric",
+                }
+            ),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields["role"].choices = [
+            (
+                User.Role.ADMINISTRATOR,
+                "Administrator",
+            ),
+            (
+                User.Role.PETUGAS,
+                "Petugas",
+            ),
+            (
+                User.Role.PASIEN,
+                "Pasien",
+            ),
+        ]
+
+        if not self.instance.pk:
+            self.fields["password"].required = True
+
+        for nama, field in self.fields.items():
+            if isinstance(
+                field.widget,
+                forms.CheckboxInput,
+            ):
+                kelas = "form-check-input"
+
+            elif isinstance(
+                field.widget,
+                forms.Select,
+            ):
+                kelas = "form-select"
+
+            else:
+                kelas = "form-control"
+
+            if nama in self.errors:
+                kelas += " is-invalid"
+
+            field.widget.attrs["class"] = kelas
+
+    def clean_username(self):
+        username = self.cleaned_data[
+            "username"
+        ].strip()
+
+        pengguna = User.objects.filter(
+            username__iexact=username,
+        ).exclude(
+            pk=self.instance.pk,
+        )
+
+        if pengguna.exists():
+            raise forms.ValidationError(
+                "Nama pengguna sudah digunakan."
+            )
+
+        return username
+
+    def clean_email(self):
+        email = (
+            self.cleaned_data
+            .get("email", "")
+            .lower()
+            .strip()
+        )
+
+        pengguna = User.objects.filter(
+            email__iexact=email,
+        ).exclude(
+            pk=self.instance.pk,
+        )
+
+        if email and pengguna.exists():
+            raise forms.ValidationError(
+                "Alamat email sudah digunakan."
+            )
+
+        return email
+
+    def clean_nik(self):
+        nik = "".join(
+            karakter
+            for karakter in (
+                self.cleaned_data.get("nik") or ""
+            )
+            if karakter.isdigit()
+        )
+
+        role = self.cleaned_data.get("role")
+
+        if (
+            role == User.Role.PASIEN
+            and len(nik) != 16
+        ):
+            raise forms.ValidationError(
+                "NIK pasien harus terdiri dari tepat 16 digit."
+            )
+
+        if nik and len(nik) != 16:
+            raise forms.ValidationError(
+                "NIK harus terdiri dari tepat 16 digit."
+            )
+
+        pengguna = User.objects.filter(
+            nik=nik,
+        ).exclude(
+            pk=self.instance.pk,
+        )
+
+        if nik and pengguna.exists():
+            raise forms.ValidationError(
+                "NIK sudah digunakan oleh pengguna lain."
+            )
+
+        return nik or None
+
+    def clean_password(self):
+        password = self.cleaned_data.get(
+            "password",
+            "",
+        )
+
+        if not self.instance.pk and not password:
+            raise forms.ValidationError(
+                "Sandi wajib diisi untuk akun baru."
+            )
+
+        if password and len(password) < 8:
+            raise forms.ValidationError(
+                "Sandi minimal 8 karakter."
+            )
+
+        return password
+
+    def save(self, commit=True):
+        user = super().save(
+            commit=False
+        )
+
+        role = self.cleaned_data["role"]
+
+        user.role = role
+        user.is_staff = (
+            role == User.Role.ADMINISTRATOR
+        )
+
+        if role in {
+            User.Role.ADMINISTRATOR,
+            User.Role.PETUGAS,
+        }:
+            user.sudah_diverifikasi = True
+            user.status_verifikasi = (
+                User.StatusVerifikasi.DITERIMA
+            )
+
+        elif (
+            role == User.Role.PASIEN
+            and user.is_active
+        ):
+            user.sudah_diverifikasi = True
+            user.status_verifikasi = (
+                User.StatusVerifikasi.DITERIMA
+            )
+
+        password = self.cleaned_data.get(
+            "password"
+        )
+
+        if password:
+            user.set_password(password)
+
+        if commit:
+            user.save()
+
+        return user
 
 class DokterForm(forms.ModelForm):
     first_name = forms.CharField(

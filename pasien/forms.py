@@ -6,6 +6,18 @@ from administrator.models import Reservasi, User
 
 
 class ReservasiForm(forms.ModelForm):
+    persetujuan = forms.BooleanField(
+        required=True,
+        label=(
+            "Saya memastikan data yang diisi sudah benar dan bersedia "
+            "dihubungi Smile Care terkait registrasi kunjungan."
+        ),
+        error_messages={
+            "required": "Persetujuan wajib dicentang sebelum mengirim registrasi kunjungan."
+        },
+        widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
+    )
+
     jam_kunjungan = forms.ChoiceField(
         label="Jam kunjungan",
         choices=(),
@@ -75,6 +87,7 @@ class EditProfilPasienForm(forms.ModelForm):
         fields = (
             "first_name",
             "last_name",
+            "nik",
             "tanggal_lahir",
             "jenis_kelamin",
             "email",
@@ -84,6 +97,7 @@ class EditProfilPasienForm(forms.ModelForm):
         labels = {
             "first_name": "Nama depan",
             "last_name": "Nama belakang",
+            "nik": "NIK",
             "tanggal_lahir": "Tanggal lahir",
             "jenis_kelamin": "Jenis kelamin",
             "email": "Alamat email",
@@ -93,6 +107,7 @@ class EditProfilPasienForm(forms.ModelForm):
         widgets = {
             "first_name": forms.TextInput(attrs={"class": "form-control"}),
             "last_name": forms.TextInput(attrs={"class": "form-control"}),
+            "nik": forms.TextInput(attrs={"class": "form-control", "maxlength": 16, "inputmode": "numeric"}),
             "tanggal_lahir": forms.DateInput(
                 attrs={"class": "form-control", "type": "date"}
             ),
@@ -103,6 +118,15 @@ class EditProfilPasienForm(forms.ModelForm):
             ),
             "alamat": forms.Textarea(attrs={"class": "form-control", "rows": 3}),
         }
+
+
+    def clean_nik(self):
+        nik = "".join(c for c in (self.cleaned_data.get("nik") or "") if c.isdigit())
+        if len(nik) != 16:
+            raise forms.ValidationError("NIK harus terdiri dari tepat 16 digit.")
+        if User.objects.filter(nik=nik).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError("NIK sudah digunakan oleh pasien lain.")
+        return nik
 
     def clean_nomor_whatsapp(self):
         nomor = "".join(c for c in self.cleaned_data["nomor_whatsapp"] if c.isdigit())

@@ -33,7 +33,7 @@
                                     <td>{{ item.tanggal|date:"d F Y" }}</td>
                                     <td>{{ item.jam_mulai|time:"H:i" }}–{{ item.jam_selesai|time:"H:i" }}</td>
                                     <td>{{ item.sisa_kuota }}</td>
-                                    <td class="text-end"><a href="{% url 'reservasi' %}" class="btn btn-sm btn-primary">Reservasi</a></td>
+                                    <td class="text-end"><a href="{% url 'reservasi' %}" class="btn btn-sm btn-primary">Registrasi Kunjungan</a></td>
                                 </tr>
                             {% endfor %}
                         </tbody>
@@ -43,7 +43,7 @@
                 <div class="text-center py-4">
                     <div class="display-5 mb-3">📅</div>
                     <h4>Belum ada jadwal praktik yang tersedia</h4>
-                    <p class="text-secondary">Pasien tetap dapat memilih dokter, tanggal, dan jam melalui formulir reservasi.</p>
+                    <p class="text-secondary">Pasien tetap dapat memilih dokter, tanggal, dan jam melalui formulir registrasi kunjungan.</p>
                     <a href="{% url 'reservasi' %}" class="btn btn-primary">Pilih Jadwal</a>
                 </div>
             {% endif %}

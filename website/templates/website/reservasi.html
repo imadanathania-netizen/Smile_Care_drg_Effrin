@@ -10,9 +10,9 @@
                 <div class="reservation-card">
                     <div class="text-center mb-5">
                         <span class="section-label">Form Pasien</span>
-                        <h2 class="fw-bold text-primary mt-2">Reservasi Smile Care</h2>
+                        <h2 class="fw-bold text-primary mt-2">Registrasi Kunjungan Smile Care</h2>
                         <p class="text-secondary mb-0">
-                            Isi identitas, pilih dokter, layanan, dan waktu kunjungan. Setelah dikirim, simpan kode reservasi untuk memeriksa keputusan administrator.
+                            Isi identitas, pilih dokter, layanan, dan waktu kunjungan. Setelah dikirim, simpan kode registrasi kunjungan untuk memeriksa keputusan petugas.
                         </p>
                     </div>
 
@@ -24,7 +24,7 @@
                                 <span>{{ dokter.spesialisasi }}</span>
                             {% else %}
                                 <h5 class="mb-1">{{ jumlah_dokter }} dokter aktif</h5>
-                                <span>Pilih dokter pada formulir reservasi.</span>
+                                <span>Pilih dokter pada formulir registrasi kunjungan.</span>
                             {% endif %}
                         </div>
                         <div class="text-md-end">
@@ -57,6 +57,12 @@
 
                             <div class="row g-3">
                                 <div class="col-md-6">
+                                    <label class="form-label fw-semibold">NIK</label>
+                                    {{ form.nik }}
+                                    <div class="form-text">NIK menjadi penghubung dengan akun pasien dan harus terdiri dari 16 digit.</div>
+                                    {% for error in form.nik.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                                </div>
+                                <div class="col-md-6">
                                     <label class="form-label fw-semibold">Tanggal lahir</label>
                                     {{ form.tanggal_lahir }}
                                     {% for error in form.tanggal_lahir.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
@@ -69,7 +75,7 @@
                                 <div class="col-md-6">
                                     <label class="form-label fw-semibold">Nomor HP/WhatsApp</label>
                                     {{ form.no_hp }}
-                                    <div class="form-text">Nomor ini dipakai untuk mencocokkan status reservasi.</div>
+                                    <div class="form-text">Nomor ini dipakai untuk mencocokkan status registrasi kunjungan.</div>
                                     {% for error in form.no_hp.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
                                 </div>
                                 <div class="col-md-6">
@@ -84,7 +90,7 @@
                             <div class="form-section-heading">
                                 <span>02</span>
                                 <div>
-                                    <h4>Data Reservasi</h4>
+                                    <h4>Data Registrasi Kunjungan</h4>
                                     <p>Tentukan dokter, layanan, serta waktu yang diinginkan.</p>
                                 </div>
                             </div>
@@ -101,12 +107,12 @@
                                     {% for error in form.layanan.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label fw-semibold">Tanggal reservasi</label>
+                                    <label class="form-label fw-semibold">Tanggal registrasi kunjungan</label>
                                     {{ form.tanggal }}
                                     {% for error in form.tanggal.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label fw-semibold">Jam reservasi</label>
+                                    <label class="form-label fw-semibold">Jam registrasi kunjungan</label>
                                     {{ form.jam }}
                                     <div class="form-text">Pilih pukul 12.00 sampai sebelum 21.00 WIB.</div>
                                     {% for error in form.jam.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
@@ -120,17 +126,18 @@
                         </div>
 
                         <div class="form-check consent-box my-4">
-                            <input class="form-check-input" type="checkbox" required id="setuju">
-                            <label class="form-check-label" for="setuju">
-                                Saya memastikan data yang diisi sudah benar dan bersedia dihubungi Smile Care terkait reservasi.
+                            {{ form.persetujuan }}
+                            <label class="form-check-label" for="{{ form.persetujuan.id_for_label }}">
+                                {{ form.persetujuan.label }}
                             </label>
+                            {% for error in form.persetujuan.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
                         </div>
 
                         <div class="d-grid">
-                            <button type="submit" class="btn btn-primary btn-lg">🦷 Kirim Reservasi</button>
+                            <button type="submit" class="btn btn-primary btn-lg">🦷 Kirim Registrasi Kunjungan</button>
                         </div>
                         <p class="text-center text-secondary small mt-3 mb-0">
-                            Sudah pernah reservasi? <a href="{% url 'cek_status_reservasi' %}">Cek status reservasi</a>.
+                            Sudah pernah registrasi kunjungan? <a href="{% url 'cek_status_reservasi' %}">Cek status registrasi kunjungan</a>.
                         </p>
                     </form>
                 </div>

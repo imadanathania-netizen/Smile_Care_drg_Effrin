@@ -127,27 +127,59 @@ def reservasi(request):
                         form.cleaned_data["nama"]
                     )
                     nomor_hp = form.cleaned_data["no_hp"]
+                    nik = form.cleaned_data["nik"]
 
+                    # NIK menjadi penghubung utama antara registrasi kunjungan publik
+                    # dan akun pasien. Nomor WhatsApp dipakai sebagai pemeriksaan tambahan.
                     pasien = User.objects.filter(
+                        role=User.Role.PASIEN,
+                        nik=nik,
+                    ).first()
+
+                    pasien_nomor = User.objects.filter(
                         role=User.Role.PASIEN,
                         nomor_whatsapp=nomor_hp,
                     ).first()
 
-                    if pasien is None:
+                    if pasien and pasien_nomor and pasien.pk != pasien_nomor.pk:
+                        raise ValidationError(
+                            "NIK dan nomor WhatsApp terhubung ke dua data pasien yang berbeda. "
+                            "Silakan hubungi petugas Smile Care."
+                        )
+
+                    if pasien is None and pasien_nomor:
+                        if pasien_nomor.nik and pasien_nomor.nik != nik:
+                            raise ValidationError(
+                                "Nomor WhatsApp sudah terhubung dengan NIK pasien lain."
+                            )
+                        pasien = pasien_nomor
+
+                    pasien_baru_publik = pasien is None
+                    if pasien_baru_publik:
                         pasien = User(
                             username=_username_pasien(nomor_hp),
                             role=User.Role.PASIEN,
+                            nik=nik,
                         )
                         pasien.set_unusable_password()
 
                     pasien.first_name = nama_depan
                     pasien.last_name = nama_belakang
+                    pasien.nik = nik
                     pasien.nomor_whatsapp = nomor_hp
                     pasien.alamat = form.cleaned_data["alamat"]
                     pasien.tanggal_lahir = form.cleaned_data["tanggal_lahir"]
                     pasien.jenis_kelamin = form.cleaned_data["jenis_kelamin"]
-                    pasien.is_active = True
-                    pasien.sudah_diverifikasi = True
+                    if pasien_baru_publik:
+                        # Data pasien publik belum memiliki akun login, tetapi tetap
+                        # memakai baris pengguna yang sama agar dapat ditautkan ketika
+                        # pasien membuat akun menggunakan NIK yang sama.
+                        pasien.is_active = False
+                        pasien.sudah_diverifikasi = True
+                        pasien.status_verifikasi = User.StatusVerifikasi.DITERIMA
+                        pasien.alasan_verifikasi = (
+                            "Data pasien dibuat melalui registrasi kunjungan tanpa akun login."
+                        )
                     pasien.save()
 
                     layanan_obj = form.cleaned_data["layanan"]
@@ -194,14 +226,14 @@ def reservasi(request):
                         reservasi=reservasi_obj,
                         status_sebelumnya="",
                         status_baru=Reservasi.Status.MENUNGGU,
-                        catatan="Reservasi dibuat melalui halaman depan Smile Care.",
+                        catatan="Registrasi kunjungan dibuat melalui halaman depan Smile Care.",
                     )
 
                     request.session["reservasi_terakhir_id"] = reservasi_obj.pk
 
                 messages.success(
                     request,
-                    "Reservasi berhasil dikirim dan menunggu konfirmasi admin.",
+                    "Registrasi kunjungan berhasil dikirim dan menunggu konfirmasi petugas.",
                 )
                 return redirect("reservasi_berhasil")
 
@@ -209,7 +241,7 @@ def reservasi(request):
                 pesan = (
                     error.messages[0]
                     if isinstance(error, ValidationError)
-                    else "Data reservasi bentrok. Silakan pilih jadwal lain."
+                    else "Data registrasi kunjungan bentrok. Silakan pilih jadwal lain."
                 )
                 form.add_error(None, pesan)
     else:
@@ -281,7 +313,7 @@ def cek_status_reservasi(request):
             if reservasi_obj is None:
                 form.add_error(
                     None,
-                    "Kode reservasi dan nomor WhatsApp tidak cocok. Periksa kembali data Anda.",
+                    "Kode registrasi dan nomor WhatsApp tidak cocok. Periksa kembali data Anda.",
                 )
     else:
         initial = {}

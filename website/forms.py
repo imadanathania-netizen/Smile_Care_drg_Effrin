@@ -3,7 +3,7 @@ from datetime import datetime, time, timedelta
 from django import forms
 from django.utils import timezone
 
-from administrator.models import JadwalDokter, Layanan, ProfilDokter
+from administrator.models import JadwalDokter, Layanan, ProfilDokter, User
 
 
 class ReservasiPublikForm(forms.Form):
@@ -20,6 +20,20 @@ class ReservasiPublikForm(forms.Form):
                 "class": "form-control",
                 "placeholder": "Nama lengkap",
                 "autocomplete": "name",
+            }
+        ),
+    )
+
+    nik = forms.CharField(
+        label="",
+        max_length=16,
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control",
+                "placeholder": "16 digit NIK",
+                "autocomplete": "off",
+                "inputmode": "numeric",
+                "maxlength": "16",
             }
         ),
     )
@@ -126,6 +140,18 @@ class ReservasiPublikForm(forms.Form):
         ),
     )
 
+    persetujuan = forms.BooleanField(
+        required=True,
+        label=(
+            "Saya memastikan data yang diisi sudah benar dan bersedia "
+            "dihubungi Smile Care terkait registrasi kunjungan."
+        ),
+        error_messages={
+            "required": "Persetujuan wajib dicentang sebelum mengirim registrasi kunjungan."
+        },
+        widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
+    )
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
@@ -151,6 +177,17 @@ class ReservasiPublikForm(forms.Form):
         for nama, field in self.fields.items():
             if nama in self.errors:
                 field.widget.attrs["class"] += " is-invalid"
+
+    def clean_nik(self):
+        nik = "".join(
+            karakter for karakter in self.cleaned_data["nik"] if karakter.isdigit()
+        )
+        if len(nik) != 16:
+            raise forms.ValidationError("NIK harus terdiri dari tepat 16 digit.")
+        pengguna = User.objects.filter(nik=nik).first()
+        if pengguna and pengguna.role != User.Role.PASIEN:
+            raise forms.ValidationError("NIK sudah digunakan oleh pengguna lain.")
+        return nik
 
     def clean_nama(self):
         nama = " ".join(self.cleaned_data["nama"].split())
@@ -190,7 +227,7 @@ class ReservasiPublikForm(forms.Form):
         tanggal = self.cleaned_data["tanggal"]
         if tanggal < timezone.localdate():
             raise forms.ValidationError(
-                "Tanggal reservasi tidak boleh di masa lalu."
+                "Tanggal registrasi kunjungan tidak boleh di masa lalu."
             )
         return tanggal
 
@@ -200,6 +237,23 @@ class ReservasiPublikForm(forms.Form):
         layanan = cleaned_data.get("layanan")
         dokter = cleaned_data.get("dokter")
         tanggal = cleaned_data.get("tanggal")
+        nik = cleaned_data.get("nik")
+        nomor = cleaned_data.get("no_hp")
+        tanggal_lahir = cleaned_data.get("tanggal_lahir")
+
+        if nik:
+            pasien = User.objects.filter(role=User.Role.PASIEN, nik=nik).first()
+            if pasien:
+                if pasien.nomor_whatsapp and nomor and pasien.nomor_whatsapp != nomor:
+                    self.add_error(
+                        "no_hp",
+                        "Nomor WhatsApp tidak cocok dengan pasien yang memiliki NIK tersebut.",
+                    )
+                if pasien.tanggal_lahir and tanggal_lahir and pasien.tanggal_lahir != tanggal_lahir:
+                    self.add_error(
+                        "tanggal_lahir",
+                        "Tanggal lahir tidak cocok dengan pasien yang memiliki NIK tersebut.",
+                    )
 
         if not jam:
             return cleaned_data
@@ -245,7 +299,7 @@ class ReservasiPublikForm(forms.Form):
 
 class CekStatusReservasiForm(forms.Form):
     kode_reservasi = forms.CharField(
-        label="Kode reservasi",
+        label="Kode registrasi",
         max_length=20,
         widget=forms.TextInput(
             attrs={
@@ -261,7 +315,7 @@ class CekStatusReservasiForm(forms.Form):
         widget=forms.TextInput(
             attrs={
                 "class": "form-control form-control-lg",
-                "placeholder": "Nomor yang digunakan saat reservasi",
+                "placeholder": "Nomor yang digunakan saat registrasi kunjungan",
                 "inputmode": "numeric",
                 "autocomplete": "tel",
             }
@@ -273,7 +327,7 @@ class CekStatusReservasiForm(forms.Form):
         kode = kode.replace(" ", "")
         if not kode.startswith("SC-") or not kode[3:].isdigit():
             raise forms.ValidationError(
-                "Format kode reservasi tidak valid. Contoh: SC-000001."
+                "Format kode registrasi tidak valid. Contoh: SC-000001."
             )
         return kode
 
