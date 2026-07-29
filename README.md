@@ -1,64 +1,75 @@
-# Smile_Care_drg_Effrin
 # Smile Care — Sistem Reservasi Klinik Gigi
 
-Smile Care adalah aplikasi web berbasis Django untuk mengelola reservasi klinik gigi dari pendaftaran pasien, persetujuan administrator, pelayanan dokter, sampai rekam medis dan pemantauan status. Data awal menggunakan **drg. Effrin**, tetapi struktur aplikasi mendukung penambahan dokter mitra melalui CRUD dokter.
+Smile Care adalah aplikasi web berbasis Django untuk mengelola registrasi pasien, reservasi klinik gigi, jadwal dokter, pelayanan pasien, dan rekam medis. Dokter awal yang tersedia adalah **drg. Effrin**, tetapi administrator dapat menambah dokter lain melalui CRUD Data Dokter.
 
 ## Hak Akses
 
 ### Administrator
 
-- Melihat dashboard rekapitulasi.
-- Memverifikasi akun pasien.
-- Mengelola dokter, layanan, jadwal, dan reservasi.
+Administrator bekerja di belakang layar dan memiliki kendali atas seluruh role serta data master:
+
+- Mengelola akun Administrator, Petugas, Dokter, dan Pasien.
+- Menambah, mengedit, menonaktifkan, dan menghapus akun sesuai aturan relasi data.
+- Mengelola profil dokter, layanan, jadwal praktik, dan data reservasi.
+- Memantau registrasi dan reservasi yang belum diproses petugas.
+- Melihat seluruh perkembangan reservasi tanpa melakukan persetujuan operasional.
+
+### Petugas
+
+- Memverifikasi registrasi pasien berdasarkan identitas dan NIK.
 - Menerima, menolak, menjadwalkan ulang, atau membatalkan reservasi.
-- Mengaktifkan atau menonaktifkan dokter tanpa menghilangkan riwayat pelayanan.
+- Memberikan nomor antrean otomatis saat reservasi diterima.
+- Mencatat kehadiran pasien dan dimulainya pemeriksaan.
+- Menginput rekam medis berdasarkan hasil yang diberikan dokter.
+- Menyelesaikan status pelayanan dan menampilkan hasil kepada pasien.
 
 ### Dokter
 
-- Melihat dashboard dan jadwal praktik sendiri.
-- Melihat pasien yang ditangani.
-- Mencatat kehadiran pasien.
-- Memulai pemeriksaan.
-- Mengisi rekam medis dan menyelesaikan pelayanan.
-- Memperbarui profil dokter.
+- Melihat daftar pasien yang dijadwalkan **hari ini**.
+- Melihat identitas, NIK, layanan, keluhan, jadwal, dan status pasien.
+- Melihat rekam medis yang sudah diinput petugas.
+- Tidak memiliki akses untuk menerima reservasi, mengubah status, atau menginput rekam medis.
 
 ### Pasien
 
-- Registrasi akun dan menunggu verifikasi administrator.
-- Melihat daftar serta profil dokter.
-- Memilih tanggal praktik dan jam kunjungan yang tepat mulai pukul 12.00 WIB.
-- Membuat dan memantau reservasi.
-- Melihat alasan penolakan atau penjadwalan ulang.
+- Registrasi akun menggunakan identitas, **NIK 16 digit**, nomor WhatsApp, email, username, dan sandi.
+- Menunggu verifikasi petugas sebelum akun dapat digunakan.
+- Memilih dokter, jadwal, dan jam kunjungan yang tepat.
+- Melihat pemberitahuan akun telah disetujui petugas pada dashboard.
+- Melihat reservasi yang diterima atau ditolak, catatan petugas, jadwal berikutnya, dan nomor antrean.
 - Melihat rekam medis yang telah selesai.
-- Memperbarui profil.
 
-Pasien tanpa akun juga dapat membuat reservasi dari halaman publik dan memeriksa keputusan klinik melalui kode reservasi serta nomor WhatsApp.
+Pasien tanpa akun masih dapat membuat reservasi melalui halaman publik dan mengecek status menggunakan kode reservasi serta nomor WhatsApp.
 
 ## Alur Utama
 
-1. Pasien melakukan registrasi atau mengisi form reservasi publik, kemudian memilih tanggal dan jam kunjungan yang tepat.
-2. Reservasi masuk ke menu **Data Reservasi** milik administrator dengan status `Menunggu Konfirmasi`.
-3. Administrator memeriksa data kemudian menerima, menolak, menjadwalkan ulang, atau membatalkan reservasi.
-4. Pasien melihat keputusan melalui dashboard pasien atau menu **Cek Status**.
-5. Reservasi yang diterima masuk ke daftar pelayanan dokter terkait.
-6. Dokter mencatat pasien hadir, memulai pemeriksaan, lalu mengisi rekam medis.
-7. Setelah rekam medis disimpan, status reservasi menjadi `Selesai` dan hasil yang aman untuk pasien dapat dilihat pada portal pasien.
+1. Pasien melakukan registrasi akun dengan NIK 16 digit.
+2. Petugas memeriksa registrasi dan memilih **Diterima** atau **Ditolak**.
+3. Akun yang diterima dapat login dan dashboard pasien menampilkan pemberitahuan verifikasi.
+4. Pasien membuat reservasi dengan memilih dokter, layanan, tanggal, dan jam kunjungan.
+5. Petugas menerima, menolak, menjadwalkan ulang, atau membatalkan reservasi.
+6. Jika diterima, pasien melihat jadwal kunjungan dan nomor antrean pada dashboard.
+7. Dokter melihat pasien yang dijadwalkan pada hari tersebut tanpa melakukan input data.
+8. Petugas mencatat kehadiran dan status pemeriksaan.
+9. Dokter memberikan hasil pemeriksaan kepada petugas.
+10. Petugas menginput diagnosis, tindakan, resep, dan catatan rekam medis.
+11. Status reservasi menjadi `Selesai` dan pasien dapat melihat hasil yang diperbolehkan.
 
 ## Fitur
 
-- Halaman depan profesional dan responsif.
-- Registrasi pasien dengan validasi sandi langsung.
-- Login berbasis role Administrator, Dokter, dan Pasien.
+- Login dengan empat role: Administrator, Petugas, Dokter, dan Pasien.
+- CRUD Data Pengguna oleh Administrator.
 - CRUD dokter, layanan, jadwal, dan reservasi.
-- Aktivasi/nonaktivasi dokter.
-- Dashboard untuk setiap role.
-- Validasi nomor WhatsApp, email, tanggal, jam praktik 12.00–21.00 WIB, interval 15 menit, benturan waktu, kuota, dan reservasi duplikat.
-- Pasien memilih jam kunjungan pasti di dalam rentang praktik dokter.
-- Nomor antrean otomatis setelah reservasi diterima.
+- Validasi NIK tepat 16 digit dan unik.
+- Verifikasi registrasi pasien oleh Petugas.
+- Persetujuan reservasi oleh Petugas.
+- Dashboard pasien dengan pemberitahuan verifikasi dan keputusan reservasi.
+- Dashboard dokter hanya-lihat untuk pasien hari ini.
+- Input rekam medis oleh Petugas dengan dokter penanggung jawab tetap tercatat.
+- Nomor antrean otomatis.
 - Riwayat perubahan status.
-- Rekam medis dengan pemisahan catatan pasien dan catatan internal dokter.
-- Cek status publik memakai kode seperti `SC-000001`.
-- Data contoh yang logis untuk demonstrasi.
+- Validasi jadwal pukul 12.00–21.00 WIB, interval 15 menit, benturan waktu, dan kuota.
+- Halaman publik, cek status, dan tampilan responsif.
 
 ## Teknologi
 
@@ -80,13 +91,7 @@ python manage.py setup_smilecare
 python manage.py runserver
 ```
 
-Buka:
-
-```text
-http://127.0.0.1:8000/
-```
-
-Project menggunakan SQLite untuk demonstrasi lokal sehingga tidak membutuhkan PostgreSQL, `dj-database-url`, atau WhiteNoise.
+Buka `http://127.0.0.1:8000/`.
 
 ## Akun Pengujian
 
@@ -95,6 +100,13 @@ Project menggunakan SQLite untuk demonstrasi lokal sehingga tidak membutuhkan Po
 ```text
 Username: adminsmile
 Password: AdminSmile123!
+```
+
+### Petugas
+
+```text
+Username: petugassmile
+Password: PetugasSmile123!
 ```
 
 ### Dokter
@@ -109,9 +121,8 @@ Password: Effrin123!
 ```text
 Username: sitirahma
 Password: PasienSmile123!
+NIK: 3513014401010001
 ```
-
-Perintah `python manage.py setup_smilecare` memastikan akun tersebut tersedia.
 
 ## URL Penting
 
@@ -122,38 +133,33 @@ Perintah `python manage.py setup_smilecare` memastikan akun tersebut tersedia.
 /reservasi/                     Reservasi publik
 /cek-status/                    Cek status publik
 /administrator/                 Dashboard administrator
-/administrator/dokter/          CRUD dokter
-/administrator/reservasi/       Data reservasi
-/dokter/portal/                 Dashboard dokter
+/administrator/pengguna/        CRUD seluruh akun pengguna
+/administrator/dokter/          CRUD profil dokter
+/administrator/reservasi/       Pengawasan seluruh reservasi
+/petugas/                       Dashboard petugas
+/petugas/registrasi/            Verifikasi registrasi pasien
+/petugas/reservasi/             Proses reservasi dan rekam medis
+/dokter/portal/                 Pasien dokter hari ini (hanya lihat)
 /pasien/                        Dashboard pasien
 ```
 
 ## Struktur Utama
 
 ```text
-administrator/   model utama, autentikasi, dashboard, dan CRUD admin
-dokter/          portal dokter dan proses pemeriksaan
-pasien/          portal pasien, reservasi, profil, dan rekam medis
+administrator/   model utama, autentikasi, data pengguna, dan data master
+petugas/         verifikasi registrasi, reservasi, pelayanan, dan rekam medis
+dokter/          tampilan hanya-lihat pasien hari ini
+pasien/          dashboard, reservasi, profil, dan rekam medis pasien
 website/         halaman publik Smile Care
-templates/       template global dan halaman autentikasi
+templates/       template global dan autentikasi
 static/          CSS dan JavaScript
 media/           gambar dokter
-db.sqlite3       database demonstrasi
 ```
-
-## Pembagian Tugas Kelompok
-
-Lengkapi dengan nama dan NIM sebenarnya sebelum pengumpulan.
-
 
 ## Ketentuan GitHub UAS
 
-- Repository harus Public.
-- Seluruh anggota harus melakukan commit yang bermakna sesuai tugasnya.
+- Repository harus Public sampai penilaian selesai.
+- Setiap anggota harus memiliki commit bermakna sesuai bagian pekerjaan.
 - Jangan mengunggah `venv`, `__pycache__`, `.env`, atau file sementara.
+- Jalankan `python manage.py makemigrations --check` dan `python manage.py check` sebelum commit.
 - Source code di GitHub harus sama dengan aplikasi yang dipresentasikan.
-- Cantumkan sumber template, pustaka, tutorial, atau referensi yang digunakan.
-
-## Catatan Penggabungan
-
-Perubahan dari ZIP anggota kelompok tidak disalin mentah. Fitur yang relevan digabungkan dan disesuaikan dengan hak akses final Smile Care. Rinciannya tersedia pada `CATATAN_MERGE_TEMAN.md`.
